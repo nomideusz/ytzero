@@ -19,19 +19,11 @@ if (process.env[ISOLATION_FLAG] !== "1") {
   afterAll(() => rmSync(root, { recursive: true, force: true }));
 
   describe("the dub a profile is played in", () => {
-    test("is the language it reads, when nobody chose a player language", async () => {
+    test("is none: bartube always plays the original track", async () => {
       await setUserSetting(1, "language", "fr");
-      expect(audioLanguageFor(1)).toBe("fr");
-    });
-
-    test("is the player language when one was chosen", async () => {
-      // One setting for the dub, the captions and the embed's own controls:
-      // somebody who reads French but set the player to English hears English.
-      await setUserSetting(1, "language", "fr");
+      expect(audioLanguageFor(1)).toBe("");
       await setUserSetting(1, "player_hl", "en");
-      expect(audioLanguageFor(1)).toBe("en");
-      await setUserSetting(1, "player_hl", "profile");
-      expect(audioLanguageFor(1)).toBe("fr");
+      expect(audioLanguageFor(1)).toBe("");
     });
   });
 }

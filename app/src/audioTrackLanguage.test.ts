@@ -41,4 +41,10 @@ describe("a picture and its sound fetched separately", () => {
     expect(downloadFormat("best", false)).toBe("bestvideo+bestaudio/bestvideo*/best");
     expect(preferDubbedAudio("bestvideo", "bestaudio", "de")).toBe("bestvideo+bestaudio[language^=de]/");
   });
+
+  test("no language, no dub: every selector is the plain original-track one", () => {
+    expect(preferDubbedAudio("bestvideo", "bestaudio", "")).toBe("");
+    expect(audioSelectorFor("")).toBe("bestaudio[acodec^=mp4a]/bestaudio[ext=m4a]/140/bestaudio/best");
+    expect(downloadFormat("720", false, "")).toBe("bestvideo[height<=720]+bestaudio/bestvideo*[height<=720]/best[height<=720]");
+  });
 });
