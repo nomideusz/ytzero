@@ -1,6 +1,3 @@
-import { getUserSetting } from "./db";
-import { normalizeLanguage } from "../../shared/uiLanguages";
-import { resolvePlayerLanguage } from "../../shared/playerLanguage";
 
 /**
  * Which audio track a profile should get, when a video carries several.
@@ -16,12 +13,11 @@ import { resolvePlayerLanguage } from "../../shared/playerLanguage";
  * played in whatever YouTube decides. Everything played through here can be
  * asked properly, and this is what asking properly looks like.
  */
-export function audioLanguageFor(userId: number): string {
-  // The player's language, which follows the profile unless one was chosen:
-  // one setting for the dub, the captions and the embed's own controls.
-  const profile = normalizeLanguage(getUserSetting(userId, "language"));
-  const language = resolvePlayerLanguage(getUserSetting(userId, "player_hl"), profile).split("-")[0].toLowerCase();
-  return /^[a-z]{2}$/.test(language) ? language : "en";
+export function audioLanguageFor(_userId: number): string {
+  // bartube: never a dub. YouTube's auto-dubs are machine voices; an empty
+  // language leaves every selector on yt-dlp's default, the original track.
+  // Upstream picks the player/profile language here.
+  return "";
 }
 
 /**
@@ -34,8 +30,7 @@ export function audioLanguageFor(userId: number): string {
  */
 export function audioSelectorFor(language: string, base = "bestaudio[acodec^=mp4a]"): string {
   return [
-    `${base}[language^=${language}]`,
-    `bestaudio[language^=${language}]`,
+    ...(language ? [`${base}[language^=${language}]`, `bestaudio[language^=${language}]`] : []),
     base,
     "bestaudio[ext=m4a]",
     "140",
@@ -55,5 +50,6 @@ export function audioSelectorFor(language: string, base = "bestaudio[acodec^=mp4
  * falls through to exactly what the caller asked for before.
  */
 export function preferDubbedAudio(video: string, audio: string, language: string): string {
+  if (!language) return "";
   return `${video}+${audio}[language^=${language}]/`;
 }
