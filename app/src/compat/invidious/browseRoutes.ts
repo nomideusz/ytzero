@@ -8,6 +8,7 @@ import { SEARCH_PROVIDERS } from "../../searchProviderCatalog";
 import { searchAcrossProviders } from "../../searchProviders";
 import { durationSeconds } from "../../shortClassification";
 import { panelLanguage } from "../../relatedVideoText";
+import { suggestedFromWatched } from "../../recommendationsFromPanels";
 import { searchQuerySuggestions } from "../../searchSuggestions";
 import { videoSelect } from "../../videoSelect";
 import { searchYouTube, type ChannelSearchResult, type SearchResult } from "../../youtube";
@@ -208,10 +209,17 @@ export function registerBrowseRoutes(app: Hono): void {
 
   /*
    * A client's home asks for what is trending and popular. Nothing here scrapes
-   * either; both answer with what this instance is for: the profile's own feed.
+   * either. Trending answers with the profile's own feed. Popular answers with
+   * what lies beyond it: the YouTube panels already stored for what the profile
+   * watched, the "More like this" row of the Recommendations page. A client
+   * shows its subscriptions on a tab of its own, and Popular repeating them
+   * left nothing to discover. Until a panel has been stored, Popular is the feed.
    */
-  const home = authenticated(async (c, { userId }) => c.json(await feedVideos(userId, PAGE_SIZE * 2, 0)));
-  app.get("/api/v1/trending", home);
-  app.get("/api/v1/popular", home);
+  app.get("/api/v1/trending", authenticated(async (c, { userId }) => c.json(await feedVideos(userId, PAGE_SIZE * 2, 0))));
+  app.get("/api/v1/popular", authenticated(async (c, { userId }) => {
+    const discovered = await suggestedFromWatched(userId, new Set(), PAGE_SIZE * 2);
+    if (discovered.length === 0) return c.json(await feedVideos(userId, PAGE_SIZE * 2, 0));
+    return c.json(discovered.map((video) => videoFromSearchResult(video)));
+  }));
 }
 

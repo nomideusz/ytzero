@@ -304,6 +304,27 @@ if (process.env[ISOLATION_FLAG] !== "1") {
       expect(page2.videos.map((video) => video.videoId)).toEqual(["mediaVid0001"]);
     });
 
+    test("popular discovers from the YouTube panels of what was watched, trending stays the feed", async () => {
+      const { setPluginEnabled } = await import("../../plugins");
+      const panelVideo = (id: string) => ({ videoId: id, title: `Panel ${id}`, thumbnail: "", duration: "3:00", channelId: "UCelsewhere000000000000", channelTitle: "Elsewhere", channelAvatar: null, viewCount: 5, published: null });
+      db.prepare("INSERT INTO history (video_id, user_id, watched_at) VALUES ('followedV02', ?, datetime('now'))").run(ownerId);
+      db.prepare("INSERT INTO video_related (video_id, user_id, payload) VALUES ('followedV02', ?, ?)")
+        .run(ownerId, JSON.stringify({ source: "video", videos: [panelVideo("panelVid001"), panelVideo("followedV02"), panelVideo("panelVid002")] }));
+      await setPluginEnabled("related", true);
+      try {
+        const popular = await (await request("/api/v1/popular")).json() as { videoId: string; lengthSeconds: number; authorId: string }[];
+        // The watched source itself is left out; what its panel offered comes in order.
+        expect(popular.map((video) => video.videoId)).toEqual(["panelVid001", "panelVid002"]);
+        expect(popular[0]).toMatchObject({ type: "video", lengthSeconds: 180, authorId: "UCelsewhere000000000000" });
+        const trending = await (await request("/api/v1/trending")).json() as { videoId: string }[];
+        expect(trending.map((video) => video.videoId)).toEqual(["followedV01", "followedV02", "mediaVid0001"]);
+      } finally {
+        await setPluginEnabled("related", false);
+        db.prepare("DELETE FROM video_related WHERE user_id = ?").run(ownerId);
+        db.prepare("DELETE FROM history WHERE user_id = ? AND video_id = 'followedV02'").run(ownerId);
+      }
+    });
+
     test("search returns channels and videos in the client shape; later pages are empty", async () => {
       const results = await (await request("/api/v1/search?q=found")).json() as { type: string; videoId?: string; authorId: string; lengthSeconds?: number }[];
       expect(results.map((item) => item.type)).toEqual(["channel", "video"]);
