@@ -14,7 +14,7 @@ import { createAppIconPng, createAppIconSvg } from "./app-icon";
 import { createAppManifest } from "./app-manifest";
 import { collectDiagnosticSnapshot } from "./diagnostics";
 import { migrateLegacyProfileAvatars } from "./profileAvatars";
-import { flushTubeArchivistWatched, scheduleTubeArchivistSync } from "./tubeArchivist";
+import { scheduleTubeArchivistSync } from "./tubeArchivist";
 import { environmentAuthMethod, environmentAuthPasswordConfigured } from "./authEnvironment";
 import { startAppEventRelay } from "./appEvents";
 import { deploymentMode } from "./deploymentMode";
@@ -122,7 +122,6 @@ provisionManagedYtdlp();
 startScheduler();
   await startDownloader();
   scheduleTubeArchivistSync(true);
-  void flushTubeArchivistWatched();
 } else {
   log.info("scheduler.disabled", { variable: "YTZERO_BACKGROUND_TASKS", database: databaseConfig.engine });
 }
