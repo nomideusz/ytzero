@@ -138,6 +138,7 @@ export function VideoCard({
   showChannelAvatar = true,
   provider,
   searchResultLayout = false,
+  largeThumbnail = false,
   onRemoveFromPlaylist,
   onRemoveFromHistory,
   isWatched,
@@ -164,6 +165,8 @@ export function VideoCard({
   showRestore?: boolean;
   showChannelAvatar?: boolean;
   searchResultLayout?: boolean;
+  /** Drawn far wider than a grid card, so it asks for YouTube's large image first. */
+  largeThumbnail?: boolean;
   onRemoveFromPlaylist?: (videoId: string) => Promise<unknown>;
   onRemoveFromHistory?: (historyId: number) => Promise<unknown>;
   isWatched?: boolean;
@@ -837,6 +840,7 @@ export function VideoCard({
                     ? watchProgress(shownVideo.watch_position, shownVideo.watch_duration)
                     : null}
                   variant="card"
+                  large={largeThumbnail}
                   loading="lazy"
                   draggable={false}
                 >

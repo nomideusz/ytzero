@@ -63,14 +63,14 @@ export default function FeedRecommendations({ columns, gridSize, onPlay }: { col
         <Link to="/recommendations">{t("recommendationsTitle")}</Link>
       </h2>
       {!recommended ? (
-        <VideoGridSkeleton count={recommendedTileCount(columns)} gridSize={gridSize} delay={0} mosaic={columns >= 3 ? "lead" : true} />
+        <VideoGridSkeleton count={recommendedTileCount(columns)} gridSize={gridSize} delay={0} mosaic={recommendedHasLead(columns, recommendedTileCount(columns)) ? "lead" : true} />
       ) : <div className={`video-grid video-grid--${gridSize} video-mosaic${lead ? " video-mosaic--lead" : ""}`}>
-        {tiles.map(({ video, suggested }) => suggested ? (
+        {tiles.map(({ video, suggested }, index) => suggested ? (
           <VideoCard key={video.video_id} video={video} onPlay={(item) => navigate(`/watch/${item.video_id}`)}
-            onChanged={() => remove(video.video_id)} inLibrary={false} processing={false} />
+            onChanged={() => remove(video.video_id)} inLibrary={false} processing={false} largeThumbnail={lead && index === 0} />
         ) : (
           <VideoCard key={video.video_id} video={video} onPlay={(item) => onPlay(item, PLAYBACK_QUEUE)}
-            onChanged={() => remove(video.video_id)} showWatchProgress />
+            onChanged={() => remove(video.video_id)} showWatchProgress largeThumbnail={lead && index === 0} />
         ))}
       </div>}
     </section>

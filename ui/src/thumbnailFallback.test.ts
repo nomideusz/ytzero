@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { pendingRetry, plainYouTubeThumbnail, shownThumbnail, thumbnailCandidates } from "./thumbnailFallback";
+import { largeYouTubeThumbnail, pendingRetry, plainYouTubeThumbnail, shownThumbnail, thumbnailCandidates } from "./thumbnailFallback";
 
 /**
  * The URL that started this, taken from a row on the reporting instance. The
@@ -67,6 +67,17 @@ describe("what a card tries, in order", () => {
 
   test("a healthy thumbnail is still the first thing shown", () => {
     expect(thumbnailCandidates(PLAIN)[0]).toBe(PLAIN);
+  });
+});
+
+describe("the large image", () => {
+  test("is the same video at 1280 px, whatever name it was stored under", () => {
+    expect(largeYouTubeThumbnail(`${PLAIN}?sqp=abc`)).toBe("https://i.ytimg.com/vi/WjXDkL1FERs/hq720.jpg");
+    expect(largeYouTubeThumbnail(DEAD)).toBe("https://i.ytimg.com/vi/WjXDkL1FERs/hq720.jpg");
+  });
+
+  test("is not guessed for a DeArrow frame, which the reader asked for", () => {
+    expect(largeYouTubeThumbnail(DEARROW)).toBe(null);
   });
 });
 

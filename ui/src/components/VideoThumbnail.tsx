@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { img, NO_VIDEO_THUMBNAIL } from "../img";
-import { pendingRetry, shownThumbnail, thumbnailCandidates } from "../thumbnailFallback";
+import { largeYouTubeThumbnail, pendingRetry, shownThumbnail, thumbnailCandidates } from "../thumbnailFallback";
 import "./VideoThumbnail.css";
 
 export type VideoThumbnailVariant =
@@ -59,6 +59,7 @@ export function VideoThumbnail({
   watched,
   progress,
   variant,
+  large = false,
   alt = "",
   loading,
   draggable,
@@ -70,6 +71,8 @@ export function VideoThumbnail({
   watched: boolean;
   progress?: number | null;
   variant: VideoThumbnailVariant;
+  /** Try YouTube's 1280 px image before the stored one. */
+  large?: boolean;
   alt?: string;
   loading?: "eager" | "lazy";
   draggable?: boolean;
@@ -90,7 +93,10 @@ export function VideoThumbnail({
   const [failed, setFailed] = useState<readonly string[]>([]);
   const [retried, setRetried] = useState<readonly string[]>([]);
   const [painted, setPainted] = useState<string | null>(null);
-  const candidates = thumbnailCandidates(src, fallbackSrc);
+  const largeSrc = large ? largeYouTubeThumbnail(src) : null;
+  const candidates = largeSrc ? [largeSrc, ...thumbnailCandidates(src, fallbackSrc)] : thumbnailCandidates(src, fallbackSrc);
+  // Older videos have no large image, and YouTube's 404 is itself a picture; the proxy can say it plainly.
+  const proxied = (url: string) => img(url, url === largeSrc ? { onMiss: "error" } : undefined);
   // Past the last candidate, the placeholder upstream draws for a missing image.
   const wanted = candidates.find((candidate) => !failed.includes(candidate)) ?? NO_VIDEO_THUMBNAIL;
   /*
@@ -113,9 +119,9 @@ export function VideoThumbnail({
     probe.onerror = () => {
       if (!abandoned) setFailed((previous) => previous.includes(wanted) ? previous : [...previous, wanted]);
     };
-    probe.src = img(wanted);
+    probe.src = wanted === largeSrc ? img(wanted, { onMiss: "error" }) : img(wanted);
     return () => { abandoned = true; };
-  }, [painted, wanted]);
+  }, [painted, wanted, largeSrc]);
   /*
    * A frame that was not ready is asked for once more, quietly. Lifting the
    * failure is all this does — the preload above is what decides whether the
@@ -136,7 +142,7 @@ export function VideoThumbnail({
     <span className={`video-thumbnail watched-thumbnail ${classes.frame}${watchedClass}${progressClass}`}>
       <img
         className={`video-thumbnail-image watched-thumbnail-image ${classes.image}`.trim()}
-        src={img(shown)}
+        src={proxied(shown)}
         alt={alt}
         loading={loading}
         draggable={draggable}

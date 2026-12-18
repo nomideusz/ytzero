@@ -81,3 +81,33 @@ html[data-video-card-actions="bar_always"] .video-card .thumb-actions-row--bar .
   color: #111;
 }
 html[data-video-card-actions="bar_always"] .video-card .thumb-actions-row--bar .schedule-action-segment .action-btn.active:hover { background: rgba(255, 255, 255, .86); }
+
+/* In a mosaic the title stays next to its picture, and the bar is a quiet line of icons under it. */
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-wrap { margin-bottom: 0; }
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .card-body { padding-bottom: 28px; }
+html[data-video-card-actions="bar_always"] .video-mosaic .skeleton-video-card { padding-bottom: 28px; }
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions-zone {
+  height: 26px;
+  top: calc(100% + 28px);
+}
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions {
+  gap: 0;
+  padding: 0 calc(var(--mosaic-inset) - 5px);
+}
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions-row { gap: 0; }
+/* Without their labels, the gap is what tells today from tomorrow. */
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions-row--bar { gap: 10px; }
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .schedule-action-segment { gap: 0; }
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .schedule-action-label { display: none; }
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions .action-btn,
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions .schedule-action-group--single .action-btn {
+  background: transparent;
+  border-radius: var(--radius);
+  color: var(--text-3);
+  height: 26px;
+  width: 26px;
+}
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions .action-btn svg { transform: none; }
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions .action-btn:hover,
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions .action-btn:focus-visible { color: var(--text); }
+html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions .action-btn.active { color: var(--accent); }

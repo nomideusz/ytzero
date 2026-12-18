@@ -37,8 +37,6 @@ const shelfCache: { queued: Video[] | null; inProgress: Video[] | null } = { que
 type FeedSort = "published" | "arrival";
 /** Gap between the tiles of the mosaic in px; `--mosaic-gap` in tokens.css is the same value. */
 const MOSAIC_GAP = 4;
-/** Mosaic tiles against the card width of the settings; VideoGrid.css multiplies by the same. */
-const MOSAIC_SCALE = 1.2;
 
 const FEED_WEEKDAY_KEYS = [
   "feedDayWeekday0", "feedDayWeekday1", "feedDayWeekday2", "feedDayWeekday3",
@@ -270,7 +268,7 @@ export default function FeedPage({
     if (!el) return;
     const update = () => {
       const w = el.clientWidth;
-      const min = Math.round(hCardMin * MOSAIC_SCALE);
+      const min = hCardMin;
       const gap = MOSAIC_GAP;
       // Match CSS Grid's auto-fill calculation: gaps consume width too.
       // Without them, a 220 px preference could squeeze in one extra card.

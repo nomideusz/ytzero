@@ -1,18 +1,22 @@
+const LEAD_MIN_COLUMNS = 4;
+
 /**
  * How many tiles the recommendations of the main page show.
  *
- * From three columns up the first tile is two columns wide and two rows tall,
- * and the others fill the two rows beside it exactly. Narrower grids have no
- * room for a lead tile and show two plain rows.
+ * From four columns up the first tile is two columns wide and two rows tall,
+ * and the others fill the two rows beside it exactly. In three columns it would
+ * take two thirds of the page and push the feed off the screen, so they show
+ * one plain row; one or two columns show two.
  */
 export function recommendedTileCount(columns: number): number {
   const safeColumns = Math.max(1, Math.floor(columns));
-  return safeColumns >= 3 ? 1 + 2 * (safeColumns - 2) : safeColumns * 2;
+  if (safeColumns >= LEAD_MIN_COLUMNS) return 1 + 2 * (safeColumns - 2);
+  return safeColumns === 3 ? 3 : safeColumns * 2;
 }
 
 /** A lead tile needs its two rows filled; with fewer tiles the block is one plain row. */
 export function recommendedHasLead(columns: number, available: number): boolean {
-  return columns >= 3 && available >= recommendedTileCount(columns);
+  return columns >= LEAD_MIN_COLUMNS && available >= recommendedTileCount(columns);
 }
 
 export interface RecommendedTile<T> {

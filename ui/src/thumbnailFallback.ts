@@ -31,6 +31,12 @@ export function plainYouTubeThumbnail(url: string): string | null {
   return url.split("?")[0] === plain ? null : plain;
 }
 
+/** The 1280 px image of the same video, or null for another host. Not every video has one. */
+export function largeYouTubeThumbnail(url: string): string | null {
+  const videoId = YOUTUBE_THUMBNAIL.exec(url)?.[1];
+  return videoId ? `https://i.ytimg.com/vi/${videoId}/hq720.jpg` : null;
+}
+
 /**
  * Everything worth showing, best first.
  *

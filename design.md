@@ -165,11 +165,11 @@ Cold and quiet, so that thumbnails are the brightest thing on screen. Use the CS
 
 ### Mosaic
 
-Use `video-grid video-mosaic`. Columns auto-fill at 1.2 times the card width chosen in settings: a 248px default gives a 298px minimum, so five columns at 1440px and seven at 1920px. Never hard-code a column count. Tiles are 4px apart across and 14px apart down, where the title line sits.
+Use `video-grid video-mosaic`. Columns auto-fill at the card width chosen in settings: the 248px default gives five columns at 1440px and seven at 1920px. Never hard-code a column count. Tiles are 4px apart across and 14px apart down, where the title line sits.
 
-- **Lead tile:** `video-mosaic--lead` makes the first tile two columns by two rows. Use it only from three columns up, and only when the remaining tiles fill both rows; `feedRecommendedLogic.ts` decides. Below that it is plain rows.
+- **Lead tile:** `video-mosaic--lead` makes the first tile two columns by two rows. Use it only from four columns up, and only when the remaining tiles fill both rows; `feedRecommendedLogic.ts` decides. Three columns show one plain row, fewer show two. It asks for YouTube's 1280px image.
 - **The inset:** every word of the page, including titles, section words and the channel row, starts 12px inside the tile's outer edge (`--mosaic-inset`). The page itself stops 4px from the window.
-- **Two copies to keep in step:** `FeedPage.tsx` repeats the gap (4) and the scale (1.2) from the CSS.
+- **Two copies to keep in step:** `FeedPage.tsx` repeats the gap (4) from the CSS.
 
 ### Main page order
 
@@ -212,7 +212,7 @@ Shared controls still use literal radii: 999px buttons, 8px inputs, 12px popover
 
 ### Mosaic tile
 
-A thumbnail and one title line, from `VideoCard` inside a mosaic. The duration chip is always visible at the lower right. Hover or focus anywhere in the tile fades in channel and date at the end of the title line, and the action handle on the picture; nothing moves down. Without a hover pointer the channel and date are always shown. The avatar is not drawn. Watch progress is a 3px blue bar along the bottom edge.
+A thumbnail and one title line, from `VideoCard` inside a mosaic. The duration chip is always visible at the lower right. Hover or focus anywhere in the tile fades in channel and date at the end of the title line, and the action handle on the picture; nothing moves down. Without a hover pointer the channel and date are always shown. With the "bar, always visible" action setting, the actions are one line of bare icons under the title. The avatar is not drawn. Watch progress is a 3px blue bar along the bottom edge.
 
 ### Word tabs
 
