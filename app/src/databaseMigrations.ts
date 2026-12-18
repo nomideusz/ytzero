@@ -852,9 +852,10 @@ export const DATABASE_MIGRATIONS: readonly DatabaseMigration[] = [
     version: 124,
     name: "oidc-identity-binding",
     schemaHashes: {
-      "app/src/schema.sql": "b2f82fccca47d83b0c2b676f16ddb91b0f867ccbe8edb623d47fa5f8a71a3e60",
+      "app/src/schema.sql": "bfb66c55ad380deb1af5c5cad3e86a08f6adde5765715ca554df3e4770a50e53",
       "app/src/channelPostsSchema.sql": "70a7df33bf373524cf6cd0687e46d7987a7cd90a2619fd9586d12d6f940d45a5",
       "app/src/tubeArchivistSchema.sql": "31e77b7af023276f38d1075b0a5a2197fef150513f010b90bab5909971871056",
+      "app/src/dailymotionSchema.sql": "6e43314a30a4f5038dfd3cc2f44df69dc48090be8c68be4315090846259cdc7a",
       "app/src/localChannelsSchema.sql": "438e6509240f34971d68c43ff8981b9338ef4e8c10ebd35727104d27a001fa4b",
       "app/src/invidiousSchema.sql": "1517520947654fdd48b5458535a706ed2ad15f786ac00d4aba6d4ef89e6183df",
     },
