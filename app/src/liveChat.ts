@@ -1,3 +1,4 @@
+import { initialDataFromElement } from "./youtubeInitialData";
 import { log } from "./logger";
 import { isYouTubeRateLimitError, isYouTubeRefusalError, youtubeRefusalGate } from "./youtubeRateLimit";
 import { readYouTubeResponseWithCookies } from "./youtubeCookieJar";
@@ -242,7 +243,7 @@ export function boundedPollDelay(timeoutMs: number | null | undefined): number {
 
 /** Parse the watch page into the initial chat continuation plus InnerTube credentials. */
 export function parseLiveChatPage(html: string): LiveChatPage {
-  const data = extractAssignedJson(html, ["var ytInitialData = ", "ytInitialData = ", 'window["ytInitialData"] = ']);
+  const data = extractAssignedJson(html, ["var ytInitialData = ", "ytInitialData = ", 'window["ytInitialData"] = ']) ?? initialDataFromElement(html);
   const apiKey = html.match(/"INNERTUBE_API_KEY":"([^"]+)"/)?.[1];
   const clientVersion = html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/)?.[1]
     ?? html.match(/"INNERTUBE_CONTEXT_CLIENT_VERSION":"([^"]+)"/)?.[1];

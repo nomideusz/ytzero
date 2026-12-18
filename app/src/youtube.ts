@@ -1,3 +1,4 @@
+import { initialDataFromElement } from "./youtubeInitialData";
 import { XMLParser } from "fast-xml-parser";
 import { youtubeFetch } from "./youtubeFetch";
 import { parsePublishedTimeText, type PublishedAgo } from "./youtubeLocaleText";
@@ -242,7 +243,7 @@ function extractVariable(html: string, name: string): any | null {
 }
 
 function extractInitialData(html: string): any | null {
-  return extractVariable(html, "ytInitialData");
+  return extractVariable(html, "ytInitialData") ?? initialDataFromElement(html);
 }
 
 /** Collect every value stored under the given key anywhere in a JSON tree. */
@@ -1271,7 +1272,7 @@ export async function fetchRelatedVideosAsSomebody(
   const html = userId === undefined
     ? await readYouTubeResponse(res, "YouTube fetch failed")
     : await readYouTubeResponseWithCookies(res, "YouTube fetch failed", userId, url);
-  return relatedVideosFromWatchPage(extractVariable(html, "ytInitialData"), 40, language);
+  return relatedVideosFromWatchPage(extractInitialData(html), 40, language);
 }
 
 async function fetchVideoInfoAnonymously(
@@ -1290,14 +1291,14 @@ async function fetchVideoInfoAnonymously(
     if (!res.ok) throw new Error(`YouTube fetch failed (${res.status})`);
     const html = await res.text();
     if (panel?.related) {
-      panel.related.videos = relatedVideosFromWatchPage(extractVariable(html, "ytInitialData"), 40, panel.language ?? "en");
+      panel.related.videos = relatedVideosFromWatchPage(extractInitialData(html), 40, panel.language ?? "en");
     }
     const pr = extractVariable(html, "ytInitialPlayerResponse");
     result = videoInfoFromPlayerResponse(videoId, pr);
     // Asked for in a language, so answered in it. The uploader's own title is
     // kept beside it rather than replaced (`uploaderTitle`, `title_original`).
     result.title = titleFromWatchInitialData(extractInitialData(html))
-      ?? localisedTitleFromInitialData(extractVariable(html, "ytInitialData"))
+      ?? localisedTitleFromInitialData(extractInitialData(html))
       ?? result.title;
   } catch (htmlError) {
     // Once the gate is active, do not spend two more anonymous requests. The

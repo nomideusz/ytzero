@@ -99,6 +99,14 @@ describe("YouTube channel video history", () => {
     expect(requests).toBe(2);
   });
 
+  test("reads the page YouTube serves to a signed-in profile", async () => {
+    const initial = { videoRenderer: videoRenderer("signedin001", "Signed in") };
+    const html = `<script id="yt-initial-data" type="application/json" nonce="n">${JSON.stringify(initial)}</script><script>window['ytInitialData'] = JSON.parse(ytDataEl.textContent);</script>`;
+    globalThis.fetch = (async () => new Response(html)) as unknown as typeof fetch;
+
+    expect((await fetchAllChannelVideos("UC_channel_signed_in_test")).map((video) => video.videoId)).toEqual(["signedin001"]);
+  });
+
   test("rejects a successful response without channel data", async () => {
     globalThis.fetch = (async () => new Response("<html>unexpected layout</html>")) as unknown as typeof fetch;
 

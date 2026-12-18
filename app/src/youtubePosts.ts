@@ -1,3 +1,4 @@
+import { initialDataFromElement } from "./youtubeInitialData";
 import { isYouTubeRateLimitError } from "./youtubeRateLimit";
 import { parsePublishedTimeText, relativePublishedAt } from "./youtube";
 import { resolveYouTubeLanguage, youtubeRequestHeaders, type ResolvedYouTubeLanguage } from "./youtubeRequestLanguage";
@@ -39,7 +40,7 @@ function requestHeaders(language: ResolvedYouTubeLanguage) {
 function extractInitialData(html: string): any | null {
   const marker = "var ytInitialData = ";
   const start = html.indexOf(marker);
-  if (start < 0) return null;
+  if (start < 0) return initialDataFromElement(html);
   const jsonStart = start + marker.length;
   let depth = 0;
   let quote = "";
