@@ -21,7 +21,7 @@
 .dm-thumb {
   aspect-ratio: 16 / 9;
   background: var(--surface-2);
-  border-radius: 10px;
+  border-radius: var(--radius);
   display: block;
   overflow: hidden;
   position: relative;
@@ -30,7 +30,7 @@
 .dm-thumb img { display: block; height: 100%; object-fit: cover; width: 100%; }
 .dm-duration {
   background: rgba(0, 0, 0, .82);
-  border-radius: 4px;
+  border-radius: var(--radius);
   bottom: 6px;
   color: #fff;
   font-size: 11px;
@@ -55,7 +55,7 @@
 .dm-channel-card {
   align-items: center;
   background: var(--surface);
-  border-radius: 10px;
+  border-radius: var(--radius);
   color: inherit;
   display: flex;
   gap: 10px;
@@ -70,7 +70,7 @@
 /* The player page: picture on the left, their suggestions on the right. */
 .dm-watch { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) 340px; }
 .dm-watch-main { min-width: 0; }
-.dm-player-media { background: #000; border-radius: 10px; display: block; width: 100%; }
+.dm-player-media { background: #000; border-radius: var(--radius); display: block; width: 100%; }
 audio.dm-player-media { background: transparent; height: 40px; }
 .dm-player-status { color: var(--text-2); font-size: 12.5px; margin: 8px 0 0; }
 .dm-player-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }

@@ -60,13 +60,13 @@ html[data-video-card-actions="bar_always"] .video-card .thumb-actions-row--bar .
 html[data-video-card-actions="bar_always"] .video-card .thumb-actions-row--bar .schedule-action-segment .action-btn {
   background: var(--surface-2);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   height: 24px;
   width: 24px;
 }
 html[data-video-card-actions="bar_always"] .video-card .thumb-actions .secondary .action-btn {
   background: var(--surface-2);
-  border-radius: 6px;
+  border-radius: var(--radius);
   height: 24px;
   width: 24px;
 }

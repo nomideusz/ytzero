@@ -1,4 +1,4 @@
-.ui-permission-matrix-wrap { border: 1px solid var(--surface-3); border-radius: 10px; max-height: min(72vh,760px); overflow: auto; }
+.ui-permission-matrix-wrap { border: 1px solid var(--surface-3); border-radius: var(--radius); max-height: min(72vh,760px); overflow: auto; }
 .ui-permission-matrix { --ui-matrix-identity-width: 220px; --ui-matrix-secondary-width: 190px; border-collapse: separate; border-spacing: 0; min-width: 100%; width: max-content; }
 .ui-permission-matrix th, .ui-permission-matrix td { background: var(--surface); border-bottom: 1px solid var(--surface-3); padding: 9px 10px; text-align: center; }
 .ui-permission-matrix thead th { background: var(--surface-2); font-size: 11px; font-weight: 700; position: sticky; top: 0; white-space: nowrap; z-index: 3; }

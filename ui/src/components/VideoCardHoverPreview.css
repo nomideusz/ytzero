@@ -69,7 +69,7 @@
 
 .video-card-hover-preview__progress-track::before,
 .video-card-hover-preview__progress-track::after {
-  border-radius: 999px;
+  border-radius: var(--radius);
   content: "";
   height: 3px;
   left: 0;
@@ -86,7 +86,7 @@
 }
 
 .video-card-hover-preview__progress-track::after {
-  background: var(--live);
+  background: var(--accent);
   width: var(--preview-progress);
 }
 
@@ -105,7 +105,7 @@
 }
 
 .video-card-hover-preview__progress.ui-slider::-webkit-slider-thumb {
-  background: var(--live);
+  background: var(--accent);
   box-shadow: none;
   height: 12px;
   transform: scale(0);
@@ -114,7 +114,7 @@
 }
 
 .video-card-hover-preview__progress.ui-slider::-moz-range-thumb {
-  background: var(--live);
+  background: var(--accent);
   box-shadow: none;
   height: 12px;
   transform: scale(0);
@@ -129,7 +129,7 @@
 
 .video-card-hover-preview__mute.ui-button {
   background: transparent;
-  border-radius: 6px;
+  border-radius: var(--radius);
   color: #fff;
   height: 34px;
   min-height: 34px;

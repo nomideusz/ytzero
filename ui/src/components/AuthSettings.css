@@ -13,14 +13,14 @@
 .auth-method-card-desc { color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
 .auth-method-active { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--accent); white-space: nowrap; }
 .auth-lockout-warn {
-  margin: 14px 0; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; line-height: 1.5;
+  margin: 14px 0; padding: 10px 12px; border-radius: var(--radius); font-size: 12.5px; line-height: 1.5;
   background: rgba(242, 41, 58, 0.12); border: 1px solid rgba(242, 41, 58, 0.4); color: var(--text);
 }
 .auth-config-block { display: flex; flex-direction: column; gap: 14px; max-width: 560px; }
 .settings-field { display: flex; flex-direction: column; gap: 6px; }
 .settings-field > span { font-size: 13px; color: var(--text-2); }
 .settings-field input, .settings-field select {
-  background: var(--bg); border: 1px solid var(--surface-3); border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--surface-3); border-radius: var(--radius);
   padding: 0 12px; height: 36px; color: var(--text); outline: none; width: 100%;
 }
 .settings-field input:focus, .settings-field select:focus { border-color: var(--accent); }
@@ -30,7 +30,7 @@
 .auth-profile-table th { text-align: left; font-size: 12px; color: var(--text-2); font-weight: 500; padding: 4px 8px; }
 .auth-profile-table td { padding: 4px 8px; }
 .auth-profile-table input {
-  width: 100%; background: var(--bg); border: 1px solid var(--surface-3); border-radius: 8px;
+  width: 100%; background: var(--bg); border: 1px solid var(--surface-3); border-radius: var(--radius);
   height: 34px; padding: 0 10px; color: var(--text); outline: none;
 }
 .auth-profile-table input:focus { border-color: var(--accent); }
@@ -54,7 +54,7 @@
 .auth-confirm-card {
   width: 100%; max-width: 420px;
   background: var(--surface); border: 1px solid var(--surface-3);
-  border-radius: 16px; padding: 28px 26px 22px;
+  border-radius: var(--radius); padding: 28px 26px 22px;
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 }
@@ -65,7 +65,7 @@
 .auth-confirm-icon {
   width: 64px; height: 64px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  color: var(--live);
+  color: var(--live-text);
   background: rgba(242, 41, 58, 0.14);
   border: 1px solid rgba(242, 41, 58, 0.35);
 }
@@ -74,14 +74,14 @@
 .auth-confirm-note {
   width: 100%; text-align: left;
   background: var(--surface-2); border: 1px solid var(--surface-3);
-  border-radius: 10px; padding: 12px 14px;
+  border-radius: var(--radius); padding: 12px 14px;
   display: flex; flex-direction: column; gap: 8px;
 }
 .auth-confirm-note-label { color: var(--text-2); font-size: 12.5px; line-height: 1.5; }
 .auth-confirm-code {
   display: block; width: 100%; box-sizing: border-box; text-align: center;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
-  background: var(--bg); border: 1px solid var(--surface-3); border-radius: 6px;
+  background: var(--bg); border: 1px solid var(--surface-3); border-radius: var(--radius);
   padding: 5px 9px; color: var(--text);
   user-select: all;
 }
@@ -91,7 +91,7 @@
 .auth-mapping-issues { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .auth-actions .ui-button[disabled] { opacity: 0.55; cursor: not-allowed; }
 .auth-generated-credentials { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
-.auth-generated-credential { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(120px, 1fr) minmax(160px, 1fr); gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--surface-3); border-radius: 10px; background: var(--surface-2); }
+.auth-generated-credential { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(120px, 1fr) minmax(160px, 1fr); gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--surface-3); border-radius: var(--radius); background: var(--surface-2); }
 .auth-generated-credential code { user-select: all; overflow-wrap: anywhere; }
 .auth-role-mappings { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--card-edge, var(--surface-3)); border-radius: var(--radius); background: var(--card-base); }
 .auth-role-mappings-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }

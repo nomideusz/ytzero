@@ -16,7 +16,7 @@
 .child-lock-profile {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   background: none; border: none; cursor: pointer; color: var(--text);
-  padding: 10px; border-radius: 12px;
+  padding: 10px; border-radius: var(--radius);
 }
 .child-lock-profile:hover { background: var(--surface); }
 .child-lock-profile-name { font-size: 13px; display: flex; align-items: center; gap: 4px; color: var(--text-2); }
@@ -25,7 +25,7 @@
 .child-time-banner {
   display: flex; align-items: flex-start; gap: 12px;
   background: var(--surface); border: 1px solid var(--accent);
-  border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
 }
 .child-time-banner-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .child-time-banner-title { font-size: 14px; font-weight: 600; }
@@ -40,7 +40,7 @@
   padding: 12px;
   overflow: hidden;
   border: 1px solid var(--card-edge, var(--surface-3));
-  border-radius: 15px;
+  border-radius: var(--radius);
   background: var(--card-bg);
   backdrop-filter: var(--card-backdrop);
   box-shadow: var(--card-gloss);
@@ -102,7 +102,7 @@
   gap: 8px;
   min-width: 0;
   padding: 6px 8px;
-  border-radius: 9px;
+  border-radius: var(--radius);
   color: inherit;
   text-decoration: none;
 }

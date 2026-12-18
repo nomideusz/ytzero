@@ -1,4 +1,4 @@
-.followed-playlist-settings-row__media { aspect-ratio: 16 / 9; background: var(--surface-3); border-radius: 7px; display: flex; height: 54px; justify-content: center; overflow: hidden; }
+.followed-playlist-settings-row__media { aspect-ratio: 16 / 9; background: var(--surface-3); border-radius: var(--radius); display: flex; height: 54px; justify-content: center; overflow: hidden; }
 .followed-playlist-settings-row__media img { height: 100%; object-fit: cover; width: 96px; }
 .followed-playlist-settings-row__media > span { align-items: center; color: var(--text-3); display: flex; justify-content: center; width: 96px; }
 .followed-playlist-settings-row__media svg { height: 20px; width: 20px; }

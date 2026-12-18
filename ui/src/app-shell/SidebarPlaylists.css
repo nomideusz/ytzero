@@ -14,7 +14,7 @@
   align-items: center;
   position: relative;
   min-width: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 .sidebar-playlist-row:hover,

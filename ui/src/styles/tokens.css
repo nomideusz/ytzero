@@ -8,7 +8,11 @@
   --text-2: #9eabb2;
   --text-3: #8796a0;
   --accent: #6ea6d8;
+  /* Words and icons on a solid accent fill: white is only 2.6:1 there. */
+  --on-accent: #0f1a21;
   --live: #f2293a;
+  /* The same red where it is words, not a dot or a fill. */
+  --live-text: #ff7a84;
   --chip: #20333f;
   --chip-hover: #304957;
   --radius: 0px;

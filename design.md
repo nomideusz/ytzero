@@ -3,7 +3,9 @@ name: BarTube
 description: A wall of video on sea-slate, with almost no words.
 colors:
   accent: "#6ea6d8"
+  on-accent: "#0f1a21"
   live: "#f2293a"
+  live-text: "#ff7a84"
   bg: "#101c24"
   surface: "#172630"
   surface-2: "#20333f"
@@ -111,7 +113,7 @@ A video is recognised by its picture, confirmed by one line of title, and played
 - Few labels, thin and widely tracked, in sentence case.
 - Chrome kept to a slim bar: menu, name, search, avatar.
 
-**Current state.** The feed, the app shell and the watch page were built for this look. Every other page was only rethemed through tokens and keeps its older layout, two-line cards and heavier type. Shared buttons, inputs, popovers, dialogs, menus and settings sections still have rounded corners. The player and the hover preview still draw played time in red. That is unfinished conversion, not a rule.
+**Current state.** The feed, the app shell and the watch page were built for this look. Every other page was only rethemed through tokens and keeps its older layout, two-line cards and heavier type. That is unfinished conversion, not a rule.
 
 ## Colors
 
@@ -119,11 +121,11 @@ Cold and quiet, so that thumbnails are the brightest thing on screen. Use the CS
 
 ### Primary
 
-- **Cold Blue** (`--accent`): the chosen channel word, active navigation, progress, focus rings, unread dots, and the hover of a section link. Content on a solid accent fill must be dark: near-black reads at 7.4:1, white at only 2.6:1.
+- **Cold Blue** (`--accent`): the chosen channel word, active navigation, progress, focus rings, unread dots, and the hover of a section link. Content on a solid accent fill uses `--on-accent`, which is near-black: white reaches only 2.6:1.
 
 ### Secondary
 
-- **Signal Red** (`--live`): what is live now, always as a small dot or badge with a word or the channel name beside it. It is also the failure colour for failed downloads, rejected PINs and destructive hovers. Never use it as body text: it reaches 4.25:1 on the ground.
+- **Signal Red** (`--live`): what is live now, always as a small dot or badge with a word or the channel name beside it. It is also the failure colour for failed downloads, rejected PINs and destructive hovers. Where red has to be words, use `--live-text`: `--live` itself reaches only 4.25:1 on the ground.
 
 ### Neutral
 
@@ -137,7 +139,7 @@ Cold and quiet, so that thumbnails are the brightest thing on screen. Use the CS
 
 **The One Blue Rule.** Blue means active, focused or progressed. It never decorates.
 
-**The Red Is Live Rule.** Outside failures, red means live. Watch progress on thumbnails is blue.
+**The Red Is Live Rule.** Outside failures, red means live. Played time is blue everywhere: thumbnails, hover preview and player.
 
 ## Typography
 
@@ -204,9 +206,9 @@ Panels paint from the `--card-*` tokens in `surfaces.css`, so the user's optiona
 
 ## Shapes
 
-Media and anything attached to it is square (`--radius`, 0px): tiles, player, watch action bar, description, related thumbnails, duration and live chips. Circles are for people and dots: avatars, live dots, unread dots. Fields on the bare page are a hairline under the text, as in search.
+Everything is square (`--radius`, 0px): tiles, player, buttons, fields, chips, badges, popovers, dialogs and settings sections. Circles are for people and dots: avatars, live dots, unread dots. Switches and slider handles stay round, so a switch never reads as a checkbox, and so do the few controls that float over a playing video. Fields on the bare page are a hairline under the text, as in search.
 
-Shared controls still use literal radii: 999px buttons, 8px inputs, 12px popovers, 14px dialogs, 16px settings sections. Use them as they are. Squaring them belongs in `components/ui`, for every page at once, not as a local override.
+Write `var(--radius)`, never a literal radius. A skeleton needs none.
 
 ## Components
 

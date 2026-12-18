@@ -44,7 +44,7 @@
   min-height: 30px;
   padding-left: 10px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface-2);
   color: var(--text);
   font-size: 13px;
@@ -55,7 +55,7 @@
   width: 28px;
   height: 28px;
   min-height: 28px;
-  border-radius: 999px;
+  border-radius: var(--radius);
 }
 
 .playback-speed-options-setting__value .ui-button svg { height: 14px; width: 14px; }

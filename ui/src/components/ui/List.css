@@ -9,5 +9,5 @@
 .ui-list-row__meta { white-space: nowrap; }
 .ui-list-row--button { background: transparent; border: 0; color: var(--text); cursor: pointer; font: inherit; text-align: left; width: 100%; }
 .ui-list-row--button:hover { background: var(--surface-2); }
-.ui-list-row--button:focus-visible { border-radius: 8px; outline: 2px solid var(--accent); outline-offset: -2px; }
+.ui-list-row--button:focus-visible { border-radius: var(--radius); outline: 2px solid var(--accent); outline-offset: -2px; }
 .ui-list-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }

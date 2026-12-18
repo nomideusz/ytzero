@@ -14,7 +14,7 @@
 
 .restore-options-grid .ui-checkbox {
   padding: var(--space-2);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 .restore-options-grid .ui-checkbox:hover {

@@ -52,7 +52,7 @@
   text-align: left;
 }
 .video-creators-trigger:focus-visible {
-  border-radius: 8px;
+  border-radius: var(--radius);
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -76,7 +76,7 @@
   gap: 10px;
   min-width: 0;
   padding: 5px 7px;
-  border-radius: 9px;
+  border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
 }

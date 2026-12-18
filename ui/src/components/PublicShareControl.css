@@ -44,7 +44,7 @@
 
 .public-sharing-settings { display: grid; gap: 12px; }
 .public-sharing-settings__list .ui-list-row__content { min-width: 0; }
-.public-sharing-settings__resource-icon { align-items: center; background: var(--surface-2); border-radius: 8px; color: var(--text-2); display: flex; height: 36px; justify-content: center; width: 36px; }
+.public-sharing-settings__resource-icon { align-items: center; background: var(--surface-2); border-radius: var(--radius); color: var(--text-2); display: flex; height: 36px; justify-content: center; width: 36px; }
 .public-sharing-settings__resource-icon svg { height: 18px; width: 18px; }
 .public-sharing-settings__dialog { width: min(620px, calc(100vw - 24px)); }
 .public-sharing-settings__dialog-meta { margin-bottom: 6px; }

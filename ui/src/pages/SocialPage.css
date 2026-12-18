@@ -11,7 +11,7 @@
 
 .social-post {
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--card-bg);
   backdrop-filter: var(--card-backdrop);
   box-shadow: var(--card-shadow), 0 4px 18px color-mix(in srgb, black 12%, transparent);
@@ -24,13 +24,13 @@
 .social-post-skeleton__name { width: 132px; height: 11px; }
 .social-post-skeleton__time { width: 72px; height: 8px; }
 .social-post-skeleton__video { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 10px; padding: 2px 14px 10px; }
-.social-post-skeleton__thumbnail { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; }
+.social-post-skeleton__thumbnail { width: 100%; aspect-ratio: 16 / 9; }
 .social-post-skeleton__video-copy { display: flex; flex-direction: column; gap: 7px; padding-top: 4px; }
 .social-post-skeleton__title { width: 92%; height: 11px; }
 .social-post-skeleton__title--short { width: 64%; }
 .social-post-skeleton__meta { width: 42%; height: 8px; margin-top: 3px; }
 .social-post-skeleton__actions { display: flex; gap: 6px; padding: 8px 14px; border-top: 1px solid var(--surface-3); }
-.social-post-skeleton__actions > span { width: 42px; height: 28px; border-radius: 999px; }
+.social-post-skeleton__actions > span { width: 42px; height: 28px; }
 .social-post-skeleton__actions > span:last-child { width: 88px; }
 
 .social-post__header {
@@ -44,7 +44,7 @@
 .social-post__identity { display: grid; min-width: 0; gap: 2px; }
 .social-post__identity strong { overflow: hidden; color: var(--text); font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
 .social-post__identity span { color: var(--text-3); font-size: 11.5px; }
-.social-post__permalink { border-radius: 3px; color: inherit; text-decoration: none; transition: color .16s ease; }
+.social-post__permalink { border-radius: var(--radius); color: inherit; text-decoration: none; transition: color .16s ease; }
 .social-post__permalink:hover { color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
 .social-post__permalink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; color: var(--text-2); }
 .social-post__body { margin: 0 14px 10px; color: var(--text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -79,7 +79,7 @@
   gap: 5px;
   padding: 0 8px;
   border: 1px solid var(--surface-3);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface-2);
   color: var(--text-2);
   cursor: pointer;
@@ -128,7 +128,7 @@
   min-height: 26px;
   padding: 0 3px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -146,7 +146,7 @@
 .social-composer-author { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 650; }
 .social-video-results { display: grid; min-height: 70px; max-height: 310px; margin-top: 8px; overflow: auto; color: var(--text-3); place-items: center; }
 .social-video-results .ui-list { width: 100%; }
-.social-selected-video { padding: 0 10px; border: 1px solid var(--surface-3); border-radius: 10px; background: var(--bg); }
+.social-selected-video { padding: 0 10px; border: 1px solid var(--surface-3); border-radius: var(--radius); background: var(--bg); }
 .social-selected-video .ui-list-row__meta { color: var(--accent); }
 .social-post__menu-popconfirm { display: flex; width: 100%; }
 .social-post__menu-popconfirm > .ui-menu__item { width: 100%; }
@@ -169,7 +169,7 @@
 }
 
 @media (max-width: 640px) {
-  .social-post { border-radius: 12px; }
+  .social-post { border-radius: var(--radius); }
   .social-post__header,
   .social-actions,
   .social-comments { padding-inline: 13px; }

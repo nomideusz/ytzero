@@ -20,7 +20,7 @@
   place-items: center;
   width: 84px;
   height: 84px;
-  border-radius: 26px;
+  border-radius: var(--radius);
   color: white;
   box-shadow: 0 12px 32px color-mix(in srgb, var(--bg) 45%, transparent), inset 0 1px 1px #ffffff40;
 }
@@ -47,7 +47,7 @@
   place-items: center;
   height: 82px;
   border: 3px solid var(--text-3);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface));
   color: var(--accent);
   box-shadow: inset 0 0 0 4px var(--bg);
@@ -58,7 +58,7 @@
 .tv-pairing-heading { text-align: center; margin-bottom: 28px; }
 .tv-pairing-heading .ui-page-header__identity { justify-content: center; width: 100%; }
 .tv-pairing-heading .ui-page-header__copy { max-width: 460px; }
-.tv-pairing-card { padding: clamp(20px, 4vw, 32px); margin-bottom: 0; border: 1px solid var(--surface-3); border-radius: 24px; }
+.tv-pairing-card { padding: clamp(20px, 4vw, 32px); margin-bottom: 0; border: 1px solid var(--surface-3); border-radius: var(--radius); }
 .tv-pairing-code {
   width: 100%;
   height: 68px;
@@ -94,7 +94,7 @@
 @keyframes tv-pairing-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 480px) {
   .tv-pairing-connection { gap: 18px; height: 144px; }
-  .tv-pairing-logo { width: 68px; height: 68px; border-radius: 21px; }
+  .tv-pairing-logo { width: 68px; height: 68px; border-radius: var(--radius); }
   .tv-pairing-television { width: 106px; }
   .tv-pairing-screen { height: 68px; }
 }

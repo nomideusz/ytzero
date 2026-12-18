@@ -47,7 +47,7 @@
 .recommendations-signal {
   align-items: center;
   background: var(--surface-2);
-  border-radius: 7px;
+  border-radius: var(--radius);
   display: flex;
   gap: 7px;
   min-width: 0;
@@ -72,7 +72,6 @@
 .recommendations-signal__copy small { color: var(--text-3); font-size: 11px; }
 
 .recommendations-signal-skeleton {
-  border-radius: 7px;
   height: 38px;
   width: 150px;
 }

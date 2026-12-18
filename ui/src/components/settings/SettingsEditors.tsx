@@ -362,7 +362,7 @@ function FilterRuleRow({ rule, channels, onSave, onRemove }: { rule: FilterRule;
         <span className="muted">({rule.match_type === "regex" ? "regex" : t("contains")}, {rule.field === "title" ? t("inTitle") : rule.field === "description" ? t("inDescription") : t("titleOrDescription")})</span>
       </td>
       <td className="shrink">
-        <span className="tag-pill" style={{ color: rule.action === "reject" ? "var(--live)" : "var(--accent)", background: rule.action === "reject" ? "#f2293a18" : "var(--accent)18" }}>
+        <span className="tag-pill" style={{ color: rule.action === "reject" ? "var(--live-text)" : "var(--accent)", background: `color-mix(in srgb, var(${rule.action === "reject" ? "--live" : "--accent"}) 12%, transparent)` }}>
           {rule.action === "reject" ? t("reject") : t("onlyMatching")}
         </span>
       </td>

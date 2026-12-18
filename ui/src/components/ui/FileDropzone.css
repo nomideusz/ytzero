@@ -7,7 +7,7 @@
   gap: var(--space-3);
   padding: 48px 32px;
   border: 2px dashed var(--surface-3);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text-2);
   text-align: center;
