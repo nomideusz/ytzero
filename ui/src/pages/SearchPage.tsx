@@ -6,10 +6,11 @@ import { api, type Channel, type ChannelSearchResult, type SearchResult, type Vi
 import { useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
 import { img } from "../img";
+import { MosaicHeadline, MosaicPage, MosaicWord } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { STATE_ONLY_FEEDBACK } from "../videoCardKeep";
 import { DelayedSkeleton, VideoGridSkeleton } from "../components/LoadingState";
-import { EmptyState, RevealList } from "../components/ui";
+import { EmptyState, RevealList, Tabs } from "../components/ui";
 import { videoFromSearchResult } from "../searchResultVideo";
 import { mergeByRank, providerPath, type ExternalSearch, type SearchProviderDescription } from "../searchProviderTypes";
 
@@ -24,7 +25,7 @@ function normalizeSearchText(value: string) {
 function SearchChannelSkeleton() {
   return (
     <DelayedSkeleton>
-      <div className="yt-results-list yt-channel-results-list" aria-hidden="true">
+      <div className="search-channels" aria-hidden="true">
         <div className="yt-result-row">
           <div className="skeleton yt-search-channel-avatar" />
           <div className="yt-result-info">
@@ -37,29 +38,8 @@ function SearchChannelSkeleton() {
   );
 }
 
-function SearchVideoResultsSkeleton({ count }: { count: number }) {
-  const { t } = useI18n();
-  return (
-    <DelayedSkeleton>
-      <div className="search-local-video-list" aria-label={t("loading")}>
-        {Array.from({ length: count }, (_, index) => (
-          <div className="search-result-skeleton" aria-hidden="true" key={index}>
-            <div className="skeleton search-result-skeleton-thumb" />
-            <div className="search-result-skeleton-body">
-              <div className="skeleton skeleton-line skeleton-line-title" />
-              <div className="skeleton skeleton-line skeleton-line-title short" />
-              <div className="skeleton skeleton-line skeleton-line-meta" />
-              <div className="search-result-skeleton-channel">
-                <div className="skeleton skeleton-avatar search-result-skeleton-avatar" />
-                <div className="skeleton skeleton-line skeleton-line-channel" />
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </DelayedSkeleton>
-  );
-}
+/** Channels offered before "Show more"; one row of a desktop window. */
+const CHANNEL_PREVIEW = 5;
 
 export default function SearchPage({ onPlay, hideExternalSearch = false }: { onPlay: (video: Video) => void; hideExternalSearch?: boolean }) {
   const { t, language } = useI18n();
@@ -317,18 +297,20 @@ export default function SearchPage({ onPlay, hideExternalSearch = false }: { onP
   }
 
   return (
-    <div className="search-page">
-      <p className="search-info">{t("searchResultsFor")} <b>{q}</b></p>
+    <MosaicPage className="search-page">
+      {/* The search field above already shows what was asked. */}
+      <h1 className="sr-only">{t("searchResultsFor")} {q}</h1>
 
       {(localLoading || localChannels.length > 0 || videos.length > 0) && (
-        <section className="search-results-section search-results-section--local">
+        <section>
           {(localLoading || localChannels.length > 0) && <>
-          <div className="search-results-header">{t("localSearchChannels")}</div>
-          {localLoading ? <div className="search-channel-loading"><SearchChannelSkeleton /></div> : (
+          <MosaicWord>{t("localSearchChannels")}</MosaicWord>
+          {localLoading ? <SearchChannelSkeleton /> : (
             <RevealList
               key={q}
               items={localChannels}
-              listClassName="yt-results-list yt-channel-results-list"
+              previewCount={CHANNEL_PREVIEW}
+              listClassName="search-channels"
               showMore={t("showMore")}
               showLess={t("showLess")}
               renderRow={(channel) => (
@@ -344,12 +326,13 @@ export default function SearchPage({ onPlay, hideExternalSearch = false }: { onP
           )}
           </>}
 
-          {(localLoading || videos.length > 0) && <div className="search-local-videos-section">
-          <div className="search-results-header">{t("localSearchVideos")}</div>
-          {localLoading ? <SearchVideoResultsSkeleton count={3} /> : (
+          {(localLoading || videos.length > 0) && <>
+          <MosaicWord>{t("localSearchVideos")}</MosaicWord>
+          {localLoading ? <VideoGridSkeleton count={4} mosaic /> : (
             <RevealList
               items={videos}
-              listClassName="search-local-video-list"
+              previewCount={4}
+              listClassName="video-grid video-mosaic"
               showMore={t("showMore")}
               showLess={t("showLess")}
               expanded={localResultsExpanded}
@@ -358,41 +341,42 @@ export default function SearchPage({ onPlay, hideExternalSearch = false }: { onP
               renderRow={(video) => <VideoCard key={video.video_id} video={video} onPlay={onPlay} onChanged={reloadLocalVideos} keepAfter={STATE_ONLY_FEEDBACK} searchResultLayout />}
             />
           )}
-          </div>}
+          </>}
         </section>
       )}
 
-      {!hideExternalSearch && providers.length > 1 && (
-        <div className="search-source-filter" role="group" aria-label={t("searchEverySource")}>
-          <button type="button" className={`search-source-chip${chosen ? "" : " is-active"}`}
-            aria-pressed={!chosen} onClick={() => chooseSource("")}>{t("searchEverySource")}</button>
-          {providers.map((provider) => (
-            <button key={provider.id} type="button"
-              className={`search-source-chip${chosen === provider.id ? " is-active" : ""}`}
-              data-source={provider.id}
-              aria-pressed={chosen === provider.id}
-              onClick={() => chooseSource(provider.id)}>{provider.label}</button>
-          ))}
-        </div>
+      {!hideExternalSearch && (
+        <MosaicHeadline title={providers.length > 1 ? t("searchExternalResults") : active[0]?.label}>
+          {providers.length > 1 && <Tabs
+            variant="words"
+            label={t("searchEverySource")}
+            value={chosen}
+            onChange={chooseSource}
+            options={[
+              { value: "", label: t("searchEverySource") },
+              ...providers.map((provider) => ({ value: provider.id as string, label: provider.label })),
+            ]}
+          />}
+        </MosaicHeadline>
       )}
 
       {hideExternalSearch && (
         /* Without this the page just stops after the local results, which reads
            as a broken YouTube search rather than a profile restriction. */
-        <section className="search-results-section">
+        <section>
           <EmptyState compact icon={<ShieldBan />} title={t("childSearchRestricted")} description={t("childSearchRestrictedHint")} />
         </section>
       )}
 
       {!hideExternalSearch && (
-        <section className="search-results-section">
+        <section>
           {externalChannels.length > 0 && (
-            <>
-              <div className="search-results-header">{t("channels")}</div>
+            <section aria-label={t("channels")}>
               <RevealList
                 key={q}
                 items={externalChannels}
-                listClassName="yt-results-list yt-channel-results-list"
+                previewCount={CHANNEL_PREVIEW}
+              listClassName="search-channels"
                 showMore={t("showMore")}
                 showLess={t("showLess")}
                 renderRow={({ provider, channel }) => (
@@ -406,13 +390,10 @@ export default function SearchPage({ onPlay, hideExternalSearch = false }: { onP
                   </Link>
                 )}
               />
-            </>
+            </section>
           )}
-          <div className="search-results-header">
-            {active.length === 1 ? active[0].label : t("searchExternalResults")}
-          </div>
-          {ytLoading ? <SearchVideoResultsSkeleton count={4} /> : ytVideos.length === 0 ? null : (
-            <div className="search-local-video-list">
+          {ytLoading ? <VideoGridSkeleton count={8} mosaic /> : ytVideos.length === 0 ? null : (
+            <div className="video-grid video-mosaic">
               {ytVideos.map(({ provider, video, inLibrary }) => (
                 <VideoCard
                   key={`${provider.id}:${video.video_id}`}
@@ -436,9 +417,9 @@ export default function SearchPage({ onPlay, hideExternalSearch = false }: { onP
           )}
           {/* The foot of the list, watched so the next window arrives before it is reached. */}
           {!ytLoading && ytVideos.length > 0 && <div ref={setFoot} className="search-more-sentinel" aria-hidden="true" />}
-          {loadingMore && <VideoGridSkeleton count={2} gridSize="sm" />}
+          {loadingMore && <VideoGridSkeleton count={4} mosaic />}
         </section>
       )}
-    </div>
+    </MosaicPage>
   );
 }

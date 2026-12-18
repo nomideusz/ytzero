@@ -110,7 +110,9 @@ export default function AppSearchBox() {
           setEntries(next);
           setActive(-1);
           setWidth(formRef.current?.getBoundingClientRect().width ?? 0);
-          setOpen(next.length > 0);
+          // The address fills the field too, on arrival and on going back. That is
+          // nobody typing, so the list stays shut until the field is in use.
+          setOpen(next.length > 0 && document.activeElement === inputRef.current);
         })
         // An aborted keystroke or a suggestion outage simply leaves the list be.
         .catch(() => {});

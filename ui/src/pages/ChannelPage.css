@@ -3,8 +3,7 @@
   background: var(--surface);
   border-radius: var(--radius);
   display: block;
-  height: clamp(88px, 18vw, 260px);
-  margin-bottom: 18px;
+  height: clamp(72px, 13vw, 220px);
   overflow: hidden;
   position: relative;
   width: 100%;
@@ -25,25 +24,31 @@
 }
 .channel-header {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   align-items: flex-start;
-  margin-bottom: 22px;
+  padding: 18px var(--mosaic-inset) 0;
 }
 .channel-avatar {
-  width: 84px;
-  height: 84px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   flex-shrink: 0;
   background: var(--surface);
 }
 .channel-info { flex: 1; min-width: 0; }
 .channel-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.channel-title { font-size: 22px; font-weight: 700; margin: 4px 0 4px; letter-spacing: -0.3px; }
+.channel-title { font-size: 21px; font-weight: 400; line-height: 1.35; margin: 0 0 2px; }
 .channel-status-note { color: var(--text-2); font-size: 12px; margin: 0 0 8px; }
-.channel-stats { color: var(--text-2); font-size: 13px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 0 6px; }
+.channel-stats { color: var(--text-2); font-size: 12.5px; margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 0 6px; }
 .channel-stats span + span::before { content: "·"; margin-right: 6px; }
 .channel-desc {
+  background: none;
+  border: 0;
   color: var(--text-2);
+  display: block;
+  font-family: inherit;
+  padding: 0;
+  text-align: left;
   font-size: 12.5px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -52,7 +57,7 @@
 }
 .channel-desc.clamped {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -111,15 +116,15 @@
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  margin-bottom: 18px;
-}
-.channel-tags-row .tag-pill {
-  font-size: 13px;
-  padding: 5px 13px;
+  margin: 6px 0 0 -10px;
 }
 
-.channel-live-section { margin: 2px 0 26px; }
-.channel-live-title { align-items: center; color: var(--live-text); display: flex; gap: 7px; }
+/* A dot says live, as it does beside a channel on the main page. */
+.channel-live-title::before { background: var(--live); border-radius: 50%; content: ""; display: inline-block; height: 6px; margin-right: 9px; vertical-align: 2px; width: 6px; }
+
+/* Whose video it is goes without saying here; the date still waits for the pointer. */
+.channel-page .video-mosaic .v-channel { display: none; }
+.channel-page .ui-empty-state, .channel-page .channel-posts { margin-inline: var(--mosaic-inset); }
 
 @media (prefers-reduced-motion: reduce) {
   .channel-banner__image { transition: none; }
@@ -144,14 +149,20 @@
 }
 
 
-.channel-tabs-row { align-items: center; display: flex; gap: 14px; margin-bottom: 22px; min-width: 0; }
-.channel-tabs { flex: 1 1 auto; margin-bottom: 0; }
-.channel-content-search { flex: 0 1 300px; min-width: 190px; position: relative; }
-.channel-content-search__input { background: var(--surface-2); border: 0; box-sizing: border-box; padding-left: 34px; padding-right: 34px; transition: background-color .14s ease; width: 100%; }
-.channel-content-search__input:focus-visible { background: var(--surface-3); outline: none; }
+/* Underlined like the search in the top bar. */
+.channel-content-search { position: relative; width: clamp(170px, 24vw, 300px); }
+.channel-content-search__input { background: transparent; border: 0; border-bottom: 1px solid var(--surface-3); box-sizing: border-box; padding-left: 34px; padding-right: 34px; transition: border-color .14s ease; width: 100%; }
+.channel-content-search__input:focus-visible { border-bottom-color: var(--accent); outline: none; }
 .channel-content-search__icon { color: var(--text-3); height: 15px; left: 11px; pointer-events: none; position: absolute; top: 50%; transform: translateY(-50%); width: 15px; z-index: 1; }
 .channel-content-search__clear { align-items: center; background: transparent; border: 0; color: var(--text-2); cursor: pointer; display: flex; height: 100%; justify-content: center; padding: 0 10px; position: absolute; right: 0; top: 0; }
 .channel-content-search__clear:hover { color: var(--text); }
 .channel-content-search__clear svg { height: 15px; width: 15px; }
-.channel-content-search-results { display: grid; gap: 28px; }
-.channel-content-search-results .ui-section-header { margin-bottom: 10px; }
+.channel-content-search-results .ui-section-header { margin: 18px var(--mosaic-inset) 10px; }
+
+@media (max-width: 760px) {
+  .channel-header { flex-wrap: wrap; }
+  .channel-info { flex-basis: calc(100% - 80px); }
+  .channel-header-actions { justify-content: flex-start; }
+  .channel-page .mosaic-headline { flex-wrap: wrap; row-gap: 6px; }
+  .channel-page .mosaic-headline__tools, .channel-content-search { width: 100%; }
+}

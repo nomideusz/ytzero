@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./ChannelPage.css";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Bell, CalendarClock, Captions, ExternalLink, FileClock, Gauge, ListRestart, ListVideo, MessageSquareText, Plus, Radio, RefreshCw, Search, Star, UserMinus, UserPlus, Video as VideoIcon, X, Zap } from "lucide-react";
+import { Bell, CalendarClock, Captions, ExternalLink, FileClock, Gauge, ListRestart, Plus, RefreshCw, Search, Star, UserMinus, UserPlus, X, Zap } from "lucide-react";
 import { api, type ChannelAbout, type ChannelManualStatus, type ChannelShortsFeedVisibility, type MembersOnlyVisibility, type PlaylistInfo, type Tag, type Video } from "../api";
 import { resolvePlaybackSpeeds } from "../../../shared/playbackSpeeds";
 import type { ChannelOpenSyncMode, ChannelSyncMode } from "../../../shared/channelSyncModes";
@@ -9,6 +9,7 @@ import TagChip from "../components/TagChip";
 import TagCreateForm from "../components/TagCreateForm";
 import TagPickerMenu from "../components/TagPickerMenu";
 import Tooltip from "../components/Tooltip";
+import { MosaicHeadline, MosaicPage, MosaicWord } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { STATE_ONLY_FEEDBACK } from "../videoCardKeep";
 import { DelayedSkeleton, SectionHeaderSkeleton, VideoGridSkeleton } from "../components/LoadingState";
@@ -17,7 +18,7 @@ import { emit } from "../events";
 import { formatAddedVideos, formatPlaylistVideoCount, useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
 import { SUBTITLE_LANGUAGES, subtitleLanguageLabel } from "../subtitleLanguages";
-import { Badge, Button, ButtonAnchor, EmptyState, Input, MenuItem, Popover, SectionHeader, SplitButton, Tabs } from "../components/ui";
+import { Badge, Button, ButtonAnchor, EmptyState, Input, MenuItem, Popover, SplitButton, Tabs } from "../components/ui";
 import { formatAppDate, parseAppTimestamp } from "../dateTime";
 import ChannelRefreshScheduleDialog from "../components/ChannelRefreshScheduleDialog";
 import { markYouTubeUrl } from "../youtubeUrl";
@@ -38,7 +39,7 @@ function ChannelSearchSkeleton() {
       <div className="channel-content-search-results">
         <section>
           <SectionHeaderSkeleton />
-          <VideoGridSkeleton delay={0} showAvatar={false} />
+          <VideoGridSkeleton delay={0} mosaic />
         </section>
       </div>
     </DelayedSkeleton>
@@ -525,8 +526,8 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
     : t("channelStatusActive");
 
   return (
-    <>
-      <div className="channel-banner" aria-hidden="true">
+    <MosaicPage className="channel-page">
+      {(!about || about.banner) && <div className="channel-banner" aria-hidden="true">
         {about?.banner && (
           <img
             className={loadedBanner === about.banner ? "channel-banner__image is-loaded" : "channel-banner__image"}
@@ -535,7 +536,7 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
             onLoad={() => setLoadedBanner(about.banner)}
           />
         )}
-      </div>
+      </div>}
       <div className="channel-header">
         {about ? about.avatar && <img className="channel-avatar" src={img(about.avatar)} alt="" /> : <div className="channel-avatar skeleton" aria-hidden="true" />}
         <div className="channel-info">
@@ -559,15 +560,18 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
             </div>
           )}
           {about?.description && (
-            <div
+            <button
+              type="button"
               className={`channel-desc${descOpen ? "" : " clamped"}`}
               onClick={() => setDescOpen((o) => !o)}
+              aria-expanded={descOpen}
               title={descOpen ? t("collapse") : t("expand")}
             >
               {about.description}
-            </div>
+            </button>
           )}
-          {about && (about.links.length > 0 || about.joinedDate || about.viewCount) && (
+          {/* Links and dates are part of the description: they open with it, or stand alone without one. */}
+          {about && (descOpen || !about.description) && (about.links.length > 0 || about.joinedDate || about.viewCount) && (
             <div className="channel-about-extra">
               {about.links.length > 0 && (
                 <div className="channel-links">
@@ -592,6 +596,26 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
               </div>
             </div>
           )}
+          {/* Channel tag management */}
+          <div className="channel-tags-row">
+            <Popover
+              align="start"
+              surface="menu"
+              open={tagMenuOpen}
+              onOpenChange={setTagMenuOpen}
+              trigger={<Button variant="ghost" size="sm" title={t("addTag")}>
+                <Plus size={13} /> {t("Tag")}
+              </Button>}
+              className="tag-picker-popover"
+            >
+              <TagPickerMenu tags={allTags} loading={tagsLoading} selectedTagIds={channelTags.map((tag) => tag.id)} onToggle={toggleTag}>
+                <TagCreateForm title={t("newTag")} name={newTagName} color={newTagColor} placeholder={t("tagNamePlaceholder")} submitLabel={t("addTag")} onNameChange={setNewTagName} onColorChange={setNewTagColor} onSubmit={createAndAddTag} />
+              </TagPickerMenu>
+            </Popover>
+            {channelTags.map((t) => (
+              <TagChip key={t.id} tag={t} onRemove={() => removeTag(t)} />
+            ))}
+          </div>
         </div>
         <div className="channel-header-actions">
           {local && localFolder && <Button onClick={() => void handleSync()} disabled={syncing || manualStatus !== "active"} leadingIcon={<RefreshCw className={syncing ? "channel-spin" : ""} />}>{syncMsg ?? t("localChannelScan")}</Button>}
@@ -695,31 +719,10 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
         </div>
       </div>
 
-      {/* Channel tag management */}
-      <div className="channel-tags-row">
-        <Popover
-          align="start"
-          surface="menu"
-          open={tagMenuOpen}
-          onOpenChange={setTagMenuOpen}
-          trigger={<Button variant="ghost" size="sm" title={t("addTag")}>
-            <Plus size={13} /> {t("Tag")}
-          </Button>}
-          className="tag-picker-popover"
-        >
-          <TagPickerMenu tags={allTags} loading={tagsLoading} selectedTagIds={channelTags.map((tag) => tag.id)} onToggle={toggleTag}>
-            <TagCreateForm title={t("newTag")} name={newTagName} color={newTagColor} placeholder={t("tagNamePlaceholder")} submitLabel={t("addTag")} onNameChange={setNewTagName} onColorChange={setNewTagColor} onSubmit={createAndAddTag} />
-          </TagPickerMenu>
-        </Popover>
-        {channelTags.map((t) => (
-          <TagChip key={t.id} tag={t} onRemove={() => removeTag(t)} />
-        ))}
-      </div>
-
       {liveStreams.length > 0 && (
         <section className="channel-live-section">
-          <SectionHeader title={t("liveBadge")} icon={<Radio />} variant="uppercase" className="channel-live-title" />
-          <div className="video-grid">
+          <MosaicWord className="channel-live-title">{t("liveBadge")}</MosaicWord>
+          <div className="video-grid video-mosaic">
             {liveStreams.map((v) => (
               <VideoCard key={v.video_id} video={v} onPlay={onPlay} onChanged={reload} showChannelAvatar={false} keepAfter={STATE_ONLY_FEEDBACK} />
             ))}
@@ -727,21 +730,7 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
         </section>
       )}
 
-      <div className="channel-tabs-row">
-        <Tabs
-          className="channel-tabs"
-          label={about?.title ?? t("videos")}
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "videos", label: t("videos"), icon: <VideoIcon />, count: videoCount },
-            ...(!local && shortsEnabled && shortCount > 0 ? [{ value: "shorts" as const, label: "Shorts", icon: <Zap />, count: shortCount }] : []),
-            ...(!local ? [{ value: "playlists" as const, label: t("playlists"), icon: <ListVideo />, count: playlists?.length }] : []),
-            ...(postsEnabled ? [{ value: "posts" as const, label: t("channelPosts"), icon: <MessageSquareText /> }] : []),
-            ...(processingCount > 0 ? [{ value: "processing" as const, label: t("processing"), icon: <FileClock />, count: processingCount }] : []),
-          ]}
-        />
-        {tab !== "posts" && <div className="channel-content-search">
+      <MosaicHeadline tools={tab !== "posts" && <div className="channel-content-search">
           <Search className="channel-content-search__icon" aria-hidden="true" />
           <Input
             className="channel-content-search__input"
@@ -751,37 +740,50 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
             aria-label={t("searchChannelContent")}
           />
           {channelSearch && <button className="channel-content-search__clear" type="button" onClick={() => setChannelSearch("")} aria-label={t("clearSearch")}><X /></button>}
-        </div>}
-      </div>
+        </div>}>
+        <Tabs
+          variant="words"
+          label={about?.title ?? t("videos")}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "videos", label: t("videos"), count: videoCount },
+            ...(!local && shortsEnabled && shortCount > 0 ? [{ value: "shorts" as const, label: "Shorts", count: shortCount }] : []),
+            ...(!local ? [{ value: "playlists" as const, label: t("playlists"), count: playlists?.length }] : []),
+            ...(postsEnabled ? [{ value: "posts" as const, label: t("channelPosts") }] : []),
+            ...(processingCount > 0 ? [{ value: "processing" as const, label: t("processing"), count: processingCount }] : []),
+          ]}
+        />
+      </MosaicHeadline>
 
       {searchActive && (
         searchLoading ? <ChannelSearchSkeleton /> : matchingPlaylists.length === 0 && searchVideos.length === 0 ?
           <EmptyState title={t("channelSearchEmpty")} /> :
           <div className="channel-content-search-results">
             {matchingPlaylists.length > 0 && <section>
-              <SectionHeader title={t("playlists")} icon={<ListVideo />} />
-              <div className="video-grid video-grid--sm">{matchingPlaylists.map((playlist) => <button key={playlist.playlistId} type="button" className="video-card playlist-card" onClick={() => openPlaylist(playlist.playlistId)}>
+              <MosaicWord>{t("playlists")}</MosaicWord>
+              <div className="video-grid video-mosaic">{matchingPlaylists.map((playlist) => <button key={playlist.playlistId} type="button" className="video-card playlist-card" onClick={() => openPlaylist(playlist.playlistId)}>
                 <div className="thumb-wrap">{playlist.thumbnail ? <img className="thumb" src={img(playlist.thumbnail)} alt="" loading="lazy" /> : <div className="thumb" />}{playlist.videoCount && <span className="playlist-count">{formatPlaylistVideoCount(playlist.videoCount, language)}</span>}</div>
-                <div className="card-body" style={{ flexDirection: "column", gap: 3 }}><div className="v-title">{playlist.title}</div></div>
+                <div className="card-body"><div className="v-title">{playlist.title}</div></div>
               </button>)}</div>
             </section>}
             {searchVideos.length > 0 && <section>
-              <SectionHeader title={t("videos")} icon={<VideoIcon />} />
-              <div className="video-grid">{searchVideos.map((video) => <VideoCard key={video.video_id} video={video} onPlay={onPlay} onChanged={reload} showChannelAvatar={false} keepAfter={STATE_ONLY_FEEDBACK} />)}</div>
+              <MosaicWord>{t("videos")}</MosaicWord>
+              <div className="video-grid video-mosaic">{searchVideos.map((video) => <VideoCard key={video.video_id} video={video} onPlay={onPlay} onChanged={reload} showChannelAvatar={false} keepAfter={STATE_ONLY_FEEDBACK} />)}</div>
             </section>}
           </div>
       )}
 
       {!searchActive && tab === "videos" &&
         (videosLoading ? (
-          <VideoGridSkeleton showAvatar={false} />
+          <VideoGridSkeleton mosaic />
         ) : regularVideos.length === 0 ? (
           <EmptyState title={t("channelVideosEmpty")} description={local ? t("localChannelEmpty") : manualStatus !== "active" ? t("channelStatusSyncDisabled") : t("channelVideosEmptyHint")} action={manualStatus === "active" && (!local || localFolder) && <Button variant="primary" onClick={() => void handleSync()} disabled={syncing}>
               <RefreshCw size={15} className={channelSyncActive ? "channel-spin" : undefined} />
               {channelSyncActive ? t("syncing") : local ? t("localChannelScan") : t("syncChannelVideos")}
             </Button>} />
         ) : (
-          <div className="video-grid">
+          <div className="video-grid video-mosaic">
             {regularVideos.map((v) => (
               <VideoCard key={v.video_id} video={v} onPlay={onPlay} onChanged={reload} showChannelAvatar={false} keepAfter={STATE_ONLY_FEEDBACK} />
             ))}
@@ -790,9 +792,9 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
 
       {shortsEnabled && !searchActive && tab === "shorts" && (
         videosLoading ? (
-          <VideoGridSkeleton showAvatar={false} />
+          <VideoGridSkeleton mosaic />
         ) : (
-          <div className="video-grid">
+          <div className="video-grid video-mosaic">
             {shorts.map((v) => (
               <VideoCard key={v.video_id} video={v} onPlay={onPlay} onChanged={reload} showChannelAvatar={false} keepAfter={STATE_ONLY_FEEDBACK} />
             ))}
@@ -802,11 +804,11 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
 
       {!searchActive && tab === "processing" && (
         processingLoading ? (
-          <VideoGridSkeleton showAvatar={false} />
+          <VideoGridSkeleton mosaic />
         ) : processingVideos.length === 0 ? (
           <EmptyState title={t("processingEmpty")} description={t("processingEmptyHint")} />
         ) : (
-          <div className="video-grid">
+          <div className="video-grid video-mosaic">
             {processingVideos.map((v) => (
               <VideoCard key={v.video_id} video={v} onPlay={onPlay} onChanged={reload} showChannelAvatar={false} keepAfter={STATE_ONLY_FEEDBACK} />
             ))}
@@ -816,11 +818,11 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
 
       {!searchActive && tab === "playlists" &&
         (playlists === null ? (
-          <VideoGridSkeleton showAvatar={false} showMeta={false} />
+          <VideoGridSkeleton mosaic />
         ) : playlists.length === 0 ? (
           <EmptyState title={t("publicPlaylistsEmpty")} />
         ) : (
-          <div className="video-grid">
+          <div className="video-grid video-mosaic">
             {playlists.map((p) => (
               <button
                 key={p.playlistId}
@@ -838,7 +840,7 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
                     <span className="playlist-count">{formatPlaylistVideoCount(p.videoCount, language)}</span>
                   )}
                 </div>
-                <div className="card-body" style={{ flexDirection: "column", gap: 3 }}>
+                <div className="card-body">
                   <div className="v-title">{p.title}</div>
                 </div>
               </button>
@@ -850,10 +852,10 @@ export default function ChannelPage({ onPlay, shortsEnabled, channelOpenSync }: 
 
       {!searchActive && (tab === "videos" || tab === "shorts" || tab === "processing") && (tab === "processing" ? !processingLoading : !videosLoading) && (
         <>
-          {(tab === "processing" ? processingLoadingMore : loadingMore) && <VideoGridSkeleton count={4} showAvatar={false} />}
+          {(tab === "processing" ? processingLoadingMore : loadingMore) && <VideoGridSkeleton count={4} mosaic />}
           {(tab === "processing" ? processingHasMore : hasMore) && <div ref={loadMoreRef} style={{ height: 1 }} />}
         </>
       )}
-    </>
+    </MosaicPage>
   );
 }

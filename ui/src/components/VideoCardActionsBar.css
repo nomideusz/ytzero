@@ -88,7 +88,7 @@ html[data-video-card-actions="bar_always"] .video-mosaic .video-card .card-body 
 html[data-video-card-actions="bar_always"] .video-mosaic .skeleton-video-card { padding-bottom: 28px; }
 html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions-zone {
   height: 26px;
-  top: calc(100% + 28px);
+  top: calc(100% + var(--mosaic-words, 28px));
 }
 html[data-video-card-actions="bar_always"] .video-mosaic .video-card .thumb-actions {
   gap: 0;

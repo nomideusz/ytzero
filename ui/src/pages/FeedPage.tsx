@@ -11,6 +11,7 @@ import ChildTimeRequestBanner from "../components/ChildTimeRequestBanner";
 import ChildDownloadRequestBanner from "../components/ChildDownloadRequestBanner";
 import EmptyArt from "../components/illustrations/EmptyArt";
 import TagFilterBar from "../components/TagFilterBar";
+import { MosaicHeadline, MosaicPage, MosaicWord } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { keepsCard, videoAfterFeedback, WATCHED_FEEDBACK, type CardFeedback } from "../videoCardKeep";
 import { VideoGridSkeleton } from "../components/LoadingState";
@@ -117,7 +118,6 @@ function ChannelAvatarRow({ selectedTags, selected, onSelect }: { selectedTags: 
 
   return (
     <Tabs
-      className="feed-channels"
       variant="words"
       label={t("feedChannelsLabel")}
       value={selected ?? ALL_CHANNELS}
@@ -579,7 +579,7 @@ export default function FeedPage({
     <>
       <RevealRegion open={resumable.length > 0 && !narrowed}>
         <div className="continue-watching-section">
-          <h2 className="feed-section-word">{t("continueWatching")}</h2>
+          <MosaicWord>{t("continueWatching")}</MosaicWord>
           <div className={`h-scroll-wrap${inProgressScroll.shadowLeft ? " shadow-left" : ""}${inProgressScroll.shadowRight ? " shadow-right" : ""}`}>
             <div
               id="continue-watching-list"
@@ -634,7 +634,7 @@ export default function FeedPage({
 
       <RevealRegion open={showQueuedSection}>
         <div className="time-section">
-          <h2 className="feed-section-word">{t("navWatchlist")}</h2>
+          <MosaicWord>{t("navWatchlist")}</MosaicWord>
           <div className={`h-scroll-wrap${queuedScroll.shadowLeft ? " shadow-left" : ""}${queuedScroll.shadowRight ? " shadow-right" : ""}`}>
             <div
               id="scheduled-feed-list"
@@ -680,16 +680,15 @@ export default function FeedPage({
     <>
       <ChildTimeRequestBanner />
       <ChildDownloadRequestBanner />
-      <div className="feed-page" ref={hScrollWrapRef}>
+      <MosaicPage className="feed-page" ref={hScrollWrapRef}>
       {showRecommendations && <FeedRecommendations columns={gridColumns} gridSize={gridSize} onPlay={onPlay} />}
 
-      <div className="feed-headline">
-        <h2 className="feed-section-word">{feedHeadline}</h2>
-        {showTopChannels && <ChannelAvatarRow selectedTags={selectedTags} selected={selectedChannel} onSelect={selectChannel} />}
-        <div className="feed-headline__tools">
+      <MosaicHeadline
+        title={feedHeadline}
+        tools={<>
           <IconButton
             variant="ghost"
-            className={tagFiltersActive ? "feed-headline__filter is-active" : "feed-headline__filter"}
+            className={tagFiltersActive ? "feed-filter-toggle is-active" : "feed-filter-toggle"}
             label={t("tags")}
             icon={<ListFilter />}
             aria-expanded={tagFiltersShown}
@@ -697,8 +696,10 @@ export default function FeedPage({
             onClick={() => setTagFiltersOpen((open) => !open)}
           />
           <IconButton variant="ghost" label={t("refresh")} icon={<RefreshCw className={refreshing ? "spin" : undefined} />} onClick={refresh} disabled={refreshing} />
-        </div>
-      </div>
+        </>}
+      >
+        {showTopChannels && <ChannelAvatarRow selectedTags={selectedTags} selected={selectedChannel} onSelect={selectChannel} />}
+      </MosaicHeadline>
       <RevealRegion open={tagFiltersShown}>
         <div className="toolbar feed-tag-filters" id="feed-tag-filters">
           <TagFilterBar
@@ -761,11 +762,11 @@ export default function FeedPage({
             const split = holdsShelves && shelvesShown ? leadEnd.items : section.items.length;
             return (
               <Fragment key={section.key}>
-                {index > 0 && <h2 className="feed-section-word">{section.label}</h2>}
+                {index > 0 && <MosaicWord>{section.label}</MosaicWord>}
                 {feedGrid(section.items.slice(0, split))}
                 {holdsShelves && shelves}
                 {section.items.length > split && <>
-                  <h2 className="feed-section-word">{section.label}</h2>
+                  <MosaicWord>{section.label}</MosaicWord>
                   {feedGrid(section.items.slice(split))}
                 </>}
               </Fragment>
@@ -779,7 +780,7 @@ export default function FeedPage({
           )}
         </>
       )}
-      </div>
+      </MosaicPage>
     </>
   );
 }

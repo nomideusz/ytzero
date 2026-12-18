@@ -113,7 +113,7 @@ A video is recognised by its picture, confirmed by one line of title, and played
 - Few labels, thin and widely tracked, in sentence case.
 - Chrome kept to a slim bar: menu, name, search, avatar.
 
-**Current state.** The feed, the app shell and the watch page were built for this look. Every other page was only rethemed through tokens and keeps its older layout, two-line cards and heavier type. That is unfinished conversion, not a rule.
+**Current state.** The feed, the app shell, the watch page, the channel page and search were built for this look. Every other page was only rethemed through tokens and keeps its older layout, two-line cards and heavier type. That is unfinished conversion, not a rule.
 
 ## Colors
 
@@ -182,6 +182,13 @@ Use `video-grid video-mosaic`. Columns auto-fill at the card width chosen in set
 5. **The rest of the feed**, under its headline again, divided by day when that setting is on.
 
 New videos come before unfinished ones. Choosing a channel or tag hides the shelves and keeps the recommendations.
+
+### Mosaic pages
+
+Wrap the page in `MosaicPage`, label its parts with `MosaicWord`, and put filters and tools on a `MosaicHeadline` with `Tabs variant="words"` (`ui/src/components/MosaicPage.tsx`).
+
+- **Channel:** banner to both edges, then one compact header: avatar, name, numbers, one line of description that opens to the rest, tags. Tabs are words with plain counts; the search beside them is underlined like the one in the top bar. Tiles show the date on hover, never the channel.
+- **Search:** what the library has, then "Results" with the sources as words. Channels are people in a row, not cards. Tiles here keep a second line (channel, views, age), because the channel is often unknown. No other mosaic has a second line; one that needs it sets `--mosaic-words` so the action bar moves down.
 
 ### Watch page
 

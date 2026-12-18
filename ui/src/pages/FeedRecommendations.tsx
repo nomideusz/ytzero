@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, type Video } from "../api";
 import { VideoGridSkeleton } from "../components/LoadingState";
+import { MosaicWord } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import type { GridSize } from "../gridSize";
 import { useI18n } from "../i18n";
@@ -59,9 +60,9 @@ export default function FeedRecommendations({ columns, gridSize, onPlay }: { col
 
   return (
     <section className="feed-recommended" aria-labelledby="feed-recommended-title">
-      <h2 className="feed-section-word" id="feed-recommended-title">
+      <MosaicWord id="feed-recommended-title">
         <Link to="/recommendations">{t("recommendationsTitle")}</Link>
-      </h2>
+      </MosaicWord>
       {!recommended ? (
         <VideoGridSkeleton count={recommendedTileCount(columns)} gridSize={gridSize} delay={0} mosaic={recommendedHasLead(columns, recommendedTileCount(columns)) ? "lead" : true} />
       ) : <div className={`video-grid video-grid--${gridSize} video-mosaic${lead ? " video-mosaic--lead" : ""}`}>
