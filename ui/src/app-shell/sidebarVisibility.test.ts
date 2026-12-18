@@ -9,7 +9,7 @@ describe("sidebar visibility", () => {
   });
 
   test("restores the saved desktop preference", () => {
-    expect(resolveSidebarHidden(false, null)).toBe(false);
+    expect(resolveSidebarHidden(false, null)).toBe(true);
     expect(resolveSidebarHidden(false, "1")).toBe(false);
     expect(resolveSidebarHidden(false, "0")).toBe(true);
   });

@@ -156,6 +156,8 @@ export const api = {
     tags?: number[];
     q?: string;
     channel?: string;
+    /** Main feed narrowed to one channel; unlike `channel`, the feed's own rules still apply. */
+    feed_channel?: string;
     status?: string;
     shorts?: boolean;
     only_shorts?: boolean;
@@ -171,6 +173,7 @@ export const api = {
     if (p.tags?.length) qs.set("tags", p.tags.join(","));
     if (p.q) qs.set("q", p.q);
     if (p.channel) qs.set("channel", p.channel);
+    if (p.feed_channel) qs.set("feed_channel", p.feed_channel);
     if (p.status) qs.set("status", p.status);
     if (p.shorts !== undefined) qs.set("shorts", p.shorts ? "1" : "0");
     if (p.only_shorts) qs.set("only_shorts", "1");

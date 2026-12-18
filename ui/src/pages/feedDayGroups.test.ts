@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { groupFeedByDay } from "./feedDayGroups";
+import { groupFeedByDay, leadingRowsEnd } from "./feedDayGroups";
 
 type Item = { id: string; at: string | null };
 const item = (id: string, at: string | null): Item => ({ id, at });
@@ -50,5 +50,22 @@ describe("groupFeedByDay", () => {
   test("puts a future-dated video under today", () => {
     expect(summarize([item("premiere", "2026-12-10T08:00:00Z")], now))
       .toEqual([{ label: { kind: "today" }, ids: ["premiere"] }]);
+  });
+});
+
+describe("leadingRowsEnd", () => {
+  test("cuts a long first day after the asked rows", () => {
+    expect(leadingRowsEnd([40], 5, 2)).toEqual({ group: 0, items: 10 });
+    expect(leadingRowsEnd([40, 12], 1, 4)).toEqual({ group: 0, items: 4 });
+  });
+
+  test("counts the rows of short days before it cuts", () => {
+    expect(leadingRowsEnd([2, 30], 5, 2)).toEqual({ group: 1, items: 5 });
+    expect(leadingRowsEnd([2, 3, 30], 5, 2)).toEqual({ group: 1, items: 3 });
+  });
+
+  test("ends with the feed when there is less of it", () => {
+    expect(leadingRowsEnd([3], 5, 2)).toEqual({ group: 0, items: 3 });
+    expect(leadingRowsEnd([], 5, 2)).toEqual({ group: 0, items: 0 });
   });
 });

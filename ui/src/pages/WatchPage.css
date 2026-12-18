@@ -282,7 +282,7 @@
   max-width: 100%;
   margin: 14px 0 10px;
 }
-.watch-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -0.2px; }
+.watch-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 21px; font-weight: 400; line-height: 1.35; text-wrap: balance; }
 .watch-local-source-tooltip { margin-right: 8px; }
 .watch-next-video { color: var(--text-2); }
 .watch-local-source-icon {
@@ -327,7 +327,7 @@
   flex-shrink: 0;
   min-height: 34px;
   background: var(--chip);
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 .watch-action-group > * { flex-shrink: 0; }
 .watch-action-group > * + * {
@@ -358,13 +358,13 @@
 .watch-action-group > :first-child > .ui-button,
 .watch-action-group > :first-child > .ui-popover > .ui-button,
 .watch-action-group > :first-child > .watch-schedule-anchor > .ui-popover > .ui-button {
-  border-radius: 9px 0 0 9px;
+  border-radius: var(--radius) 0 0 var(--radius);
 }
 .watch-action-group > .ui-button:last-child,
 .watch-action-group > :last-child > .ui-button,
 .watch-action-group > :last-child > .ui-popover > .ui-button,
 .watch-action-group > :last-child > .watch-schedule-anchor > .ui-popover > .ui-button {
-  border-radius: 0 9px 9px 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
 }
 .watch-more-menu .more-item-medium,
 .watch-more-menu .more-item-wide { display: none; }
@@ -373,8 +373,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 700;
-  font-size: 16px;
+  font-weight: 500;
+  font-size: 15px;
 }
 .watch-channel .sub { font-size: 12px; color: var(--text-2); margin-top: 3px; }
 .watch-desc {
@@ -912,7 +912,9 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
   margin-top: 16px;
 }
 .watch-layout.theater .related-item {
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  row-gap: 8px;
   margin-bottom: 0;
 }
 .watch-layout.theater .related-item img {
@@ -922,15 +924,16 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
   width: 100%;
   flex-basis: auto;
 }
-.watch-layout.theater .related-thumb-shell { width: 100%; flex-basis: auto; }
+.watch-layout.theater .related-thumb-shell { width: 100%; grid-row: auto; }
 
 /* related list */
-.related-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; }
+.related-title { font-size: 14px; font-weight: 300; letter-spacing: var(--label-tracking); margin: 0 0 12px; }
 .related-item {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 10px;
   margin-bottom: 10px;
-  border-radius: 10px;
   padding: 4px;
   color: inherit;
 }
@@ -945,19 +948,19 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
 .related-item .r-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .related-thumb {
   width: 100%;
-  border-radius: 8px;
 }
 .related-thumb-shell {
   position: relative;
   width: 168px;
-  flex: 0 0 168px;
-  border-radius: 8px;
+  grid-row: 1 / -1;
 }
+/* Live, as on a card: a dark chip with the one red dot. */
+.related-thumb-shell .live-badge { align-items: center; background: rgba(0, 0, 0, 0.82); bottom: 6px; color: #fff; display: inline-flex; font-size: 11px; gap: 6px; left: 6px; letter-spacing: 0.08em; padding: 2px 7px; pointer-events: none; position: absolute; }
+.related-thumb-shell .live-badge .pulse { background: var(--live); border-radius: 50%; height: 6px; width: 6px; }
 .related-item img {
   width: 168px;
   aspect-ratio: 16/9;
   object-fit: cover;
-  border-radius: 8px;
   flex-shrink: 0;
   background: var(--surface);
 }
@@ -965,8 +968,8 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
   color: var(--text);
   text-decoration: none;
   font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-weight: 400;
+  line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -974,7 +977,7 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
 }
 .related-item .r-title:hover { color: #fff; }
 .related-item .r-meta { font-size: 11.5px; color: var(--text-2); margin-top: 4px; }
-.related-item-info { flex: 1; min-width: 0; }
+.related-item-info { min-width: 0; }
 .related-card-actions {
   position: absolute;
   top: 6px;
@@ -1042,7 +1045,7 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
 .related-heading .related-title { margin-bottom: 0; }
 .related-refresh {
   align-items: center; background: transparent; border: 0; border-radius: 999px;
-  color: var(--muted); cursor: pointer; display: inline-flex; height: 28px;
+  color: var(--text-3); cursor: pointer; display: inline-flex; height: 28px;
   justify-content: center; padding: 0; transition: background 140ms ease, color 140ms ease; width: 28px;
 }
 .related-refresh:hover:not(:disabled) { background: var(--chip); color: var(--text); }
@@ -1054,7 +1057,7 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
 
 /* Where the panel came from, said plainly: a screenshot should not need a log
    file beside it to be understood. */
-.related-origin { color: var(--muted); font-size: 11px; font-weight: 400; margin-left: 8px; text-transform: none; }
+.related-origin { color: var(--text-3); font-size: 11px; font-weight: 400; letter-spacing: normal; margin-left: 8px; text-transform: none; }
 
 /*
  * The suggestions scroll on their own, and the video stays where it was.
@@ -1075,6 +1078,7 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
     overscroll-behavior: contain;
     /* Room for the scrollbar without the cards shifting when it appears. */
     padding-right: 6px;
+    scrollbar-color: var(--surface-3) transparent;
     scrollbar-width: thin;
   }
   .watch-layout.theater > aside {
@@ -1100,11 +1104,9 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
 /*
  * Queue and download, on a suggestion.
  *
- * The panel's rows are as wide as the column and have no room to spare, so the
- * actions sit over the bottom-right corner and appear on hover — the same trade
- * the sidebar's playlists make. Nothing moves when they show.
+ * A line of their own under the words, level with the bottom of the picture:
+ * they never cover the channel or the date.
  */
-.related-item { position: relative; }
 /*
  * Visible without being asked for.
  *
@@ -1115,14 +1117,11 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
  * full strength under the cursor.
  */
 .related-quick-actions {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
+  align-self: end;
   display: flex;
   gap: 4px;
-  padding: 3px 3px 3px 14px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, transparent, var(--surface) 12px);
+  /* The first icon, not its hit area, lines up with the words above. */
+  margin-left: -5px;
   opacity: .62;
   transition: opacity .12s ease;
 }
@@ -1132,24 +1131,20 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
 }
 .related-quick-actions .action-btn {
   width: 26px;
-  height: 26px;
+  height: 24px;
   display: grid;
   place-items: center;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: var(--surface-3);
+  border-radius: var(--radius);
+  background: transparent;
   color: var(--text);
   cursor: pointer;
 }
 .related-quick-actions .action-btn svg { width: 15px; height: 15px; }
-.related-quick-actions .action-btn:hover { background: var(--accent); color: #fff; }
-.related-quick-actions .action-btn.active { background: var(--accent); color: #fff; }
+.related-quick-actions .action-btn:hover { background: var(--surface-3); }
+.related-quick-actions .action-btn.active { color: var(--accent); }
 /* A touch screen has no hover to reveal them with. */
-/* Off a hovered row the background behind is the page, not the highlight. */
-.related-item:not(:hover) .related-quick-actions {
-  background: linear-gradient(90deg, transparent, var(--bg) 12px);
-}
 @media (hover: none) {
   .related-quick-actions { opacity: 1; }
 }

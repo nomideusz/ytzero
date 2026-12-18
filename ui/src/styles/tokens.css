@@ -1,16 +1,23 @@
 :root {
-  --bg: #0f0f0f;
-  --surface: #1f1f1f;
-  --surface-2: #272727;
-  --surface-3: #3f3f3f;
-  --text: #f1f1f1;
-  --text-2: #aaaaaa;
-  --text-3: #717171;
-  --accent: #3ea6ff;
+  /* Slate Mosaic: sea-slate ground, fog-grey ink, one cold blue; media is square. */
+  --bg: #101c24;
+  --surface: #172630;
+  --surface-2: #20333f;
+  --surface-3: #304957;
+  --text: #dde1e1;
+  --text-2: #9eabb2;
+  --text-3: #8796a0;
+  --accent: #6ea6d8;
   --live: #f2293a;
-  --chip: #272727;
-  --chip-hover: #3f3f3f;
-  --radius: 12px;
+  --chip: #20333f;
+  --chip-hover: #304957;
+  --radius: 0px;
+  /* Wide tracking for the few thin words that label the page (wordmark, section words). */
+  --label-tracking: 0.14em;
+  /* Gap between tiles of a video mosaic. */
+  --mosaic-gap: 4px;
+  /* Every word of a mosaic page starts this far inside the tiles' outer edge. */
+  --mosaic-inset: 12px;
   --space-0: 0;
   --space-1: 4px;
   --space-2: 8px;

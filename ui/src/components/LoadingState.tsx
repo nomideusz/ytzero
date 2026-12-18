@@ -67,19 +67,22 @@ export function VideoGridSkeleton({
   delay = 200,
   showAvatar = true,
   showMeta = true,
+  mosaic = false,
 }: {
   count?: number;
   gridSize?: "sm" | "md" | "lg";
   delay?: number;
   showAvatar?: boolean;
   showMeta?: boolean;
+  /** Bare tiles with one line of words, as on the main page; "lead" opens with the large tile. */
+  mosaic?: boolean | "lead";
 }) {
   const { t } = useI18n();
   const visible = useDelayedVisibility(delay);
   if (!visible) return null;
   return (
     <div
-      className={`video-grid${gridSize ? ` video-grid--${gridSize}` : ""}`}
+      className={`video-grid${gridSize ? ` video-grid--${gridSize}` : ""}${mosaic ? " video-mosaic" : ""}${mosaic === "lead" ? " video-mosaic--lead" : ""}`}
       aria-label={t("loading")}
     >
       {Array.from({ length: count }, (_, i) => (
@@ -87,7 +90,7 @@ export function VideoGridSkeleton({
           <div className="skeleton skeleton-thumb">
             <span className="skeleton-duration" />
           </div>
-          <div className="skeleton-video-card-body">
+          {mosaic ? <div className="skeleton skeleton-mosaic-title" /> : <div className="skeleton-video-card-body">
             {showAvatar && <div className="skeleton skeleton-avatar" />}
             <div className="skeleton-video-card-info">
               <div className="skeleton skeleton-line skeleton-line-title" />
@@ -100,7 +103,7 @@ export function VideoGridSkeleton({
                 </div>
               )}
             </div>
-          </div>
+          </div>}
         </article>
       ))}
     </div>

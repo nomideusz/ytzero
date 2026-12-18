@@ -79,3 +79,37 @@
 .h-scroll-row--md .card-ch-avatar { width: 34px; height: 34px; font-size: 13px; }
 .video-grid--lg .card-ch-avatar,
 .h-scroll-row--lg .card-ch-avatar { width: 40px; height: 40px; font-size: 15px; }
+
+/* Mosaic tiles say one thing, the title, on one line. Who and when wait beside it
+ * for the pointer or the keyboard; a screen without a pointer shows them at once. */
+.video-mosaic .video-card .card-body { gap: 0; padding: 7px var(--mosaic-inset) 0; }
+.video-mosaic .card-avatar-link,
+.video-mosaic .v-source-playlist { display: none; }
+.video-mosaic .card-info { align-items: baseline; flex: 1; flex-direction: row; gap: 12px; }
+.video-mosaic .card-info > .tooltip-wrap--card-title { flex: 1 1 auto; min-width: 0; }
+.video-mosaic .video-card .v-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-mosaic .video-card .v-channel-meta {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin: 0;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 180ms ease;
+}
+.video-mosaic .video-card .v-channel { flex-shrink: 1; font-weight: 300; min-width: 0; }
+.video-mosaic .video-card:hover .v-channel-meta,
+.video-mosaic .video-card:focus-within .v-channel-meta { max-width: 50%; opacity: 1; }
+@media (hover: none) {
+  .video-mosaic .video-card .v-channel-meta { max-width: 45%; opacity: 1; }
+}
+/* The lead title is larger on the same line height, so it stays level with its neighbours. */
+.video-mosaic--lead > :first-child .video-card .v-title { font-size: 15px; line-height: 19.5px; }

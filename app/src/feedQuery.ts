@@ -19,6 +19,8 @@ export interface FeedVisibilityQuery {
   tags?: string;
   show_all?: string;
   shorts?: string;
+  /** Narrows the main feed to one channel while every rule of the feed still applies. */
+  feed_channel?: string;
 }
 
 export type ShortsFeedMode = "disabled" | "0" | "selected" | "1";
@@ -132,6 +134,12 @@ export function feedVisibilityWhere(
       END = 1
     )`);
     params.push(getUserSetting(uid, "hide_members_only_from_feed") === "1" ? 1 : 0);
+  }
+  // Unlike `channel` on GET /feed (a channel page: its own, wider rules), this is
+  // still the main feed, only looked at through one of its channels.
+  if (q.feed_channel) {
+    where.push("v.channel_id = ?");
+    params.push(q.feed_channel);
   }
   const tagsParam = q.tags;
   const tagIds = tagsParam ? tagsParam.split(",").map(Number).filter(Boolean) : [];

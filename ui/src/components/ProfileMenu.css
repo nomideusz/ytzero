@@ -3,8 +3,12 @@
 .profile-picker-anchor { order: 2; }
 .profile-trigger {
   display: flex; align-items: center; justify-content: center;
-  background: none; border: none; padding: 2px; border-radius: 50%; cursor: pointer;
+  background: none; border: none; padding: 2px; border-radius: 50%; cursor: pointer; position: relative;
 }
+/* Something waits in the menu: unread notifications or a play queue. */
+.profile-trigger__dot { background: var(--accent); border: 2px solid var(--bg); border-radius: 50%; height: 11px; position: absolute; right: 0; top: 0; width: 11px; }
+/* The panels opened from the menu hang from the avatar's lower right corner. */
+.profile-panels { bottom: 0; height: 0; position: absolute; right: 0; width: 0; }
 .profile-trigger:hover { background: var(--surface); }
 .profile-avatar {
   display: inline-flex; align-items: center; justify-content: center;
@@ -50,7 +54,6 @@
 .profile-pin-input:focus { border-color: var(--accent); }
 .profile-pin-input.error { border-color: var(--live); }
 
-.profile-card-size-trigger:hover, .profile-card-size-trigger.active { background: var(--surface-2); color: var(--text); }
 .profile-enhance-extension { display: none; position: relative; }
 .profile-enhance-extension[data-extension-status="active"] { display: block; }
 .profile-enhance-extension-trigger-wrap { display: inline-flex; }

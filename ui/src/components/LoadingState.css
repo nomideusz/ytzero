@@ -41,6 +41,13 @@
   padding-top: 1px;
 }
 
+/* One line of words: the box of a mosaic title, so nothing moves when the real one arrives. */
+.skeleton-mosaic-title {
+  width: 62%;
+  height: 10px;
+  margin: 12px var(--mosaic-inset) 4.5px;
+}
+
 .sidebar-skeleton-avatar {
   width: 28px;
   height: 28px;

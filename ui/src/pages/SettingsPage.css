@@ -990,4 +990,3 @@ tr:hover .channel-rename-btn, .channel-rename-btn:focus-visible { opacity: 1; }
 .video-card-size-control input { accent-color: var(--accent); flex: 1; }
 .video-card-size-control output { color: var(--text-2); font-size: 12px; min-width: 42px; text-align: right; }
 .profile-card-size-wrap { order: 1; position: relative; }
-.profile-card-size-trigger { align-items: center; background: transparent; border: 0; border-radius: 50%; color: var(--text-2); cursor: pointer; display: flex; height: 32px; justify-content: center; width: 32px; }

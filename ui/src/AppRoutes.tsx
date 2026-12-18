@@ -70,7 +70,7 @@ export default function AppRoutes({
   return (
     <Suspense fallback={<DelayedPageSkeleton delay={200} />}>
       <Routes>
-        <Route path="/" element={<FeedPage onPlay={onPlay} showToast={showToast} feedSort={feedSort} keepWatchedInFeed={keepWatchedInFeed} feedDayDividers={feedDayDividers} scheduledProgressPlacement={scheduledProgressPlacement} showTopChannels={showTopChannels} />} />
+        <Route path="/" element={<FeedPage onPlay={onPlay} showToast={showToast} feedSort={feedSort} keepWatchedInFeed={keepWatchedInFeed} feedDayDividers={feedDayDividers} scheduledProgressPlacement={scheduledProgressPlacement} showTopChannels={showTopChannels} showRecommendations={enabledPluginRoutes?.has("/recommendations") ?? false} />} />
         <Route path="/search" element={<SearchPage onPlay={onPlay} hideExternalSearch={childStatus?.local_only ?? false} />} />
         <Route path="/recommendations" element={enabledPluginRoutes?.has("/recommendations")
           ? <RecommendationsPage onPlay={onPlay} loadRecommendations={api.recommendations} />

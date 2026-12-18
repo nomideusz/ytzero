@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect } from "react";
 const SIDEBAR_KEY = "sidebar_open";
 export const MOBILE_SIDEBAR_QUERY = "(max-width: 760px)";
 
-export const resolveSidebarHidden = (isMobile: boolean, storedPreference: string | null): boolean => isMobile || storedPreference === "0";
+/** The navigation stays out of the way until it is asked for: hidden unless this browser chose to keep it open. */
+export const resolveSidebarHidden = (isMobile: boolean, storedPreference: string | null): boolean => isMobile || storedPreference !== "1";
 
 function syncSidebarVisibility(): void {
   const isMobile = window.matchMedia(MOBILE_SIDEBAR_QUERY).matches;

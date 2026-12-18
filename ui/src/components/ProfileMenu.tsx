@@ -1,19 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./ProfileMenu.css";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Check, ChevronRight, Eraser, EyeOff, Lock, LogOut, Puzzle, Settings, SlidersHorizontal, X } from "lucide-react";
+import { Bell, Check, ChevronRight, Eraser, EyeOff, ListVideo, Lock, LogOut, Puzzle, Settings, SlidersHorizontal, X } from "lucide-react";
 import { api, type AppSettings, type AuthStatus, type Profile, type ProfilePermissions } from "../api";
 import { emit, subscribe } from "../events";
 import { useI18n } from "../i18n";
 import { parseVideoCardSize, persistVideoCardSize } from "../videoCardSize";
-import { Button, IconButton, Menu, MenuItem, MenuSeparator, Popover, ScrollArea, SegmentedControl, SettingRow, SteppedSlider, Switch } from "./ui";
+import { Button, IconButton, Menu, MenuItem, MenuSeparator, MenuStatus, Popover, ScrollArea, SegmentedControl, SettingRow, SteppedSlider, Switch } from "./ui";
 import NotificationCenter from "./NotificationCenter";
+import SessionPlayQueueMenu from "../app-shell/SessionPlayQueueMenu";
 import Tooltip from "./Tooltip";
 import { ENHANCE_EXTENSION_STATUS } from "../enhanceBridge";
 import { setIncognitoMode } from "../incognitoMode";
 import { clearDownloadActivity } from "../downloadActivity";
-import { clearSessionPlayQueue } from "../sessionPlayQueue";
+import { clearSessionPlayQueue, useSessionPlayQueue } from "../sessionPlayQueue";
 import { rememberProfile } from "../profilePreference";
 
 /** Round avatar: uploaded image, or a colored circle with the name initial. */
@@ -43,7 +44,20 @@ export default function ProfileMenu({ isAdmin, isChildProfile, profilePermission
   const location = useLocation();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [open, setOpen] = useState(false);
-  const [cardSizeOpen, setCardSizeOpen] = useState(false);
+  /** The panel opened from the menu; the top bar itself keeps only the avatar. */
+  const [panel, setPanel] = useState<"view" | "notifications" | "queue" | null>(null);
+  const [unread, setUnread] = useState(0);
+  const queueLength = useSessionPlayQueue().length;
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  // The menu item that opens a panel goes away with the menu, so focus waits on the avatar.
+  const focusTrigger = () => triggerRef.current?.querySelector("button")?.focus({ preventScroll: true });
+  const openPanel = (next: NonNullable<typeof panel>) => { setOpen(false); setPanel(next); focusTrigger(); };
+  const onPanelOpenChange = (next: boolean) => {
+    if (next) return;
+    setPanel(null);
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || focused.closest(".profile-panels, .ui-floating-popover__content")) focusTrigger();
+  };
   const [cardSize, setCardSize] = useState(248);
   const [pinFor, setPinFor] = useState<Profile | null>(null);
   const [pin, setPin] = useState("");
@@ -147,17 +161,25 @@ export default function ProfileMenu({ isAdmin, isChildProfile, profilePermission
 
   if (!active) return null;
 
+  const waitingQueue = isChildProfile ? 0 : queueLength;
+  const triggerLabel = [
+    t("profiles"),
+    unread > 0 && `${t("notifications")}: ${unread}`,
+    waitingQueue > 0 && `${t("sessionQueue")}: ${waitingQueue}`,
+  ].filter(Boolean).join(", ");
+
   return (
     <div className="profile-menu">
+      <span ref={triggerRef} className="profile-picker-anchor">
       <Popover
         align="end"
         surface="menu"
-        rootClassName="profile-picker-anchor"
         open={open}
-        onOpenChange={(next) => { setOpen(next); if (!next) setCardSizeOpen(false); }}
+        onOpenChange={setOpen}
         className="profile-picker-popover"
-        trigger={<Button variant="ghost" iconOnly className="profile-trigger" aria-label={t("profiles")}>
+        trigger={<Button variant="ghost" iconOnly className="profile-trigger" aria-label={triggerLabel}>
         <ProfileAvatar profile={active} size={32} />
+        {(unread > 0 || waitingQueue > 0) && <span className="profile-trigger__dot" aria-hidden="true" />}
         </Button>}
       >
         <div className="profile-picker" role="menu">
@@ -173,11 +195,18 @@ export default function ProfileMenu({ isAdmin, isChildProfile, profilePermission
           </ScrollArea>
           <MenuSeparator />
           <Menu className="profile-picker-actions">
+            <MenuItem icon={<Bell size={18} />} suffix={unread > 0 ? <MenuStatus>{unread}</MenuStatus> : undefined} onClick={() => openPanel("notifications")}>{t("notifications")}</MenuItem>
+            {!isChildProfile && <MenuItem icon={<ListVideo size={18} />} suffix={queueLength > 0 ? <MenuStatus>{queueLength}</MenuStatus> : undefined} onClick={() => openPanel("queue")}>{t("sessionQueue")}</MenuItem>}
+            <MenuItem icon={<SlidersHorizontal size={18} />} onClick={() => openPanel("view")}>{t("viewOptions")}</MenuItem>
+          </Menu>
+          <MenuSeparator />
+          <Menu className="profile-picker-actions">
             {canManageArea("profiles") && <MenuItem icon={<Settings size={18} />} onClick={() => { setOpen(false); navigate("/settings?tab=profiles"); }}>{t("manageProfiles")}</MenuItem>}
             {auth && auth.method !== "none" && <MenuItem icon={<LogOut size={18} />} onClick={doLogout}>{t("logout")}</MenuItem>}
           </Menu>
         </div>
       </Popover>
+      </span>
       {canManageArea("playback") && <div
         id={ENHANCE_EXTENSION_STATUS.elementId}
         className="profile-enhance-extension"
@@ -228,14 +257,14 @@ export default function ProfileMenu({ isAdmin, isChildProfile, profilePermission
         </Popover>
         <span className="profile-enhance-extension-badge" aria-hidden="true" />
       </div>}
-      <div className="profile-card-size-wrap">
+      <div className="profile-panels">
         <Popover
-          open={cardSizeOpen}
-          onOpenChange={setCardSizeOpen}
+          open={panel === "view"}
+          onOpenChange={onPanelOpenChange}
           align="end"
           title={t("videoCardSize")}
           className="profile-card-size-popover"
-          trigger={<IconButton variant="ghost" size="sm" className="profile-card-size-trigger" label={t("videoCardSize")} icon={<SlidersHorizontal />} />}
+          trigger={<span />}
         >
           {canManageArea("appearance") && <SteppedSlider value={cardSize} steps={cardSizeSteps} ariaLabel={t("videoCardSize")} onChange={(next) => {
             setCardSize(next);
@@ -275,11 +304,12 @@ export default function ProfileMenu({ isAdmin, isChildProfile, profilePermission
           )}
           <MenuSeparator />
           <Menu>
-            <MenuItem icon={<Eraser size={16} />} suffix={<ChevronRight size={15} className="cleanup-menu-item-chevron" />} onClick={() => { setCardSizeOpen(false); navigate("/cleanup"); }}>{t("cleanupFeed")}</MenuItem>
+            <MenuItem icon={<Eraser size={16} />} suffix={<ChevronRight size={15} className="cleanup-menu-item-chevron" />} onClick={() => { setPanel(null); navigate("/cleanup"); }}>{t("cleanupFeed")}</MenuItem>
           </Menu>
         </Popover>
+        <NotificationCenter open={panel === "notifications"} onOpenChange={onPanelOpenChange} onUnreadChange={setUnread} />
+        {!isChildProfile && <SessionPlayQueueMenu open={panel === "queue"} onOpenChange={onPanelOpenChange} />}
       </div>
-      <NotificationCenter />
 
       {reloginFor && createPortal(
         <div className="profile-pin-backdrop" onClick={() => setReloginFor(null)}>

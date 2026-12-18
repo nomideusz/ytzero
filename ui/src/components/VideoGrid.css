@@ -6,3 +6,20 @@
 .video-grid--sm,
 .video-grid--md,
 .video-grid--lg { grid-template-columns: repeat(auto-fill, minmax(var(--video-card-min, 248px), 1fr)); }
+
+/* Mosaic: flat tiles a hairline apart, one line of words under each. */
+/* Its tiles are a fifth wider than the card width chosen in the settings: five to a row on a laptop. */
+.video-grid.video-mosaic {
+  gap: 14px var(--mosaic-gap);
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--video-card-min, 248px) * 1.2), 1fr));
+}
+/* The lead tile takes two columns and two rows. Its picture fills what its title leaves of
+ * those rows, so it ends level with the second row and both titles share one line. */
+.video-mosaic--lead > :first-child { display: grid; grid-column: span 2; grid-row: span 2; }
+.video-mosaic--lead > :first-child > .video-card,
+.video-mosaic--lead > .skeleton-video-card { display: flex; flex-direction: column; min-height: 0; }
+.video-mosaic--lead > :first-child .thumb-wrap,
+.video-mosaic--lead > :first-child .skeleton-thumb { aspect-ratio: auto; flex: 1 1 0; min-height: 0; }
+.video-mosaic--lead > :first-child .video-card-thumbnail-color { aspect-ratio: auto; inset: 0; position: absolute; }
+.video-mosaic--lead > :first-child .video-thumbnail,
+.video-mosaic--lead > :first-child .video-thumbnail-image { aspect-ratio: auto; height: 100%; object-fit: cover; width: 100%; }

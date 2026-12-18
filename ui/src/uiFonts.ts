@@ -2,7 +2,7 @@ import type { I18nKey } from "./i18n";
 import { isUiFontSetting, parseUiFontSetting } from "../../shared/uiFont";
 
 /** The stack the app has always used; it is also the fallback behind any chosen font. */
-export const DEFAULT_UI_FONT_STACK = '"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+export const DEFAULT_UI_FONT_STACK = '"Onest", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
 export const UI_FONT_STORAGE_KEY = "uiFont";
 export const UI_FONT_CSS_VARIABLE = "--app-font-family";
 

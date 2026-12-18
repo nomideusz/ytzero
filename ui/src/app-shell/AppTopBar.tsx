@@ -8,7 +8,6 @@ import ProfileMenu from "../components/ProfileMenu";
 import AppSearchBox from "./AppSearchBox";
 import { SeasonalLogoAccessory, SeasonalTopbarParticles, useSeasonalLogoTheme } from "../seasonal/SeasonalEffects";
 import { toggleSidebar } from "./sidebarVisibility";
-import SessionPlayQueueMenu from "./SessionPlayQueueMenu";
 
 function SpyLogo() {
   return (
@@ -142,7 +141,6 @@ export default function AppTopBar({
       </Link>
       <span className="topbar-refresh-progress" aria-hidden="true" />
       <AppSearchBox />
-      {!isChildProfile && <SessionPlayQueueMenu />}
       <ProfileMenu
         isAdmin={isAdmin}
         isChildProfile={isChildProfile}

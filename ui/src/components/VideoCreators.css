@@ -67,6 +67,7 @@
   gap: 3px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-color: var(--surface-3) transparent;
   scrollbar-width: thin;
 }
 .video-creators-list-item {

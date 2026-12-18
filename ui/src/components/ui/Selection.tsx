@@ -63,7 +63,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange, l
   return <div className={cx("ui-segmented", className)} role="radiogroup" aria-label={label}>{options.map((option) => <button type="button" role="radio" aria-checked={value === option.value} className={cx("ui-segmented__option", value === option.value && "ui-segmented__option--active")} key={option.value} onClick={() => onChange(option.value)}>{option.icon}{option.label}</button>)}</div>;
 }
 
-export function Tabs<T extends string>({ value, options, onChange, label, variant = "pill", className }: { value: T; options: readonly { value: T; label: ReactNode; icon?: ReactNode; count?: number }[]; onChange: (value: T) => void; label: string; variant?: "pill" | "settings" | "subtle"; className?: string }) {
+export function Tabs<T extends string>({ value, options, onChange, label, variant = "pill", className }: { value: T; options: readonly { value: T; label: ReactNode; icon?: ReactNode; count?: number }[]; onChange: (value: T) => void; label: string; variant?: "pill" | "settings" | "subtle" | "words"; className?: string }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [shadowLeft, setShadowLeft] = useState(false);
   const [shadowRight, setShadowRight] = useState(false);
@@ -85,6 +85,19 @@ export function Tabs<T extends string>({ value, options, onChange, label, varian
       scroller.removeEventListener("scroll", updateShadows);
     };
   }, [options]);
+
+  // A choice restored from an earlier visit, or one whose option arrives late, may lie past the edge.
+  const activeIndex = options.findIndex((option) => option.value === value);
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const tab = scroller?.children[activeIndex];
+    if (!scroller || !tab) return;
+    const edge = 36; // clear of the fade at either end
+    const row = scroller.getBoundingClientRect();
+    const box = tab.getBoundingClientRect();
+    if (box.left < row.left) scroller.scrollLeft += box.left - row.left - edge;
+    else if (box.right > row.right) scroller.scrollLeft += box.right - row.right + edge;
+  }, [activeIndex]);
 
   return <div className={cx("ui-tabs-wrap", `ui-tabs-wrap--${variant}`, shadowLeft && "ui-tabs-wrap--shadow-left", shadowRight && "ui-tabs-wrap--shadow-right", className)}><div ref={scrollerRef} className={cx("ui-tabs", `ui-tabs--${variant}`)} role="tablist" aria-label={label}>{options.map((option) => <button type="button" role="tab" aria-selected={value === option.value} className={cx("ui-tabs__tab", value === option.value && "ui-tabs__tab--active")} key={option.value} onClick={() => onChange(option.value)}>{option.icon}{option.label}{option.count != null && option.count > 0 && <span className="ui-tabs__count">{option.count}</span>}</button>)}</div></div>;
 }

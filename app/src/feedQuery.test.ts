@@ -1,6 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import { feedVisibilityWhere } from "./feedQuery";
 
+describe("the main feed seen through one channel", () => {
+  test("narrows to that channel and keeps every other rule of the feed", () => {
+    const whole = feedVisibilityWhere({}, 1);
+    const narrowed = feedVisibilityWhere({ feed_channel: "UCabc" }, 1);
+    expect(narrowed.where).toContain("v.channel_id = ?");
+    expect(narrowed.params).toContain("UCabc");
+    expect(narrowed.where.filter((clause) => clause !== "v.channel_id = ?")).toEqual(whole.where);
+  });
+
+  test("is left alone when no channel is asked for", () => {
+    expect(feedVisibilityWhere({}, 1).where).not.toContain("v.channel_id = ?");
+  });
+});
+
 describe("a video nobody can open is not offered", () => {
   test("deleted and private are the same fact to a reader", () => {
     // The action paths already required both — downloads, streaming, the direct

@@ -17,6 +17,11 @@
 .ui-chip:disabled { cursor: default; opacity: .5; }
 .ui-chip:disabled:hover { background: var(--chip); }
 .ui-chip.ui-chip--active:disabled:hover { background: var(--text); color: var(--bg); }
+/* Words: a row of plain thin words, the chosen one in the accent with a hairline under it. */
+.ui-tabs--words { gap: 0; }
+.ui-tabs--words .ui-tabs__tab { background: transparent; border-radius: 0; color: var(--text-2); font-weight: 300; letter-spacing: .08em; min-height: 32px; padding: 6px 11px; }
+.ui-tabs--words .ui-tabs__tab:hover { background: transparent; color: var(--text); }
+.ui-tabs--words .ui-tabs__tab--active, .ui-tabs--words .ui-tabs__tab.ui-tabs__tab--active:hover { background: transparent; color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; }
 .ui-tabs__count { background: rgba(127,127,127,.18); border-radius: 999px; color: var(--text-2); font-size: 11px; padding: 1px 6px; }
 .ui-tabs__tab--active .ui-tabs__count { background: rgba(255,255,255,.2); color: inherit; }
 .ui-tabs--settings, .ui-tabs--subtle { border-bottom: 1px solid var(--surface-2); gap: 2px; }

@@ -26,11 +26,11 @@
 }
 .chip-bar-wrap::before {
   left: 0;
-  background: linear-gradient(to right, var(--bg) 0%, rgba(15, 15, 15, 0) 100%);
+  background: linear-gradient(to right, var(--bg) 0%, transparent 100%);
 }
 .chip-bar-wrap::after {
   right: 0;
-  background: linear-gradient(to left, var(--bg) 0%, rgba(15, 15, 15, 0) 100%);
+  background: linear-gradient(to left, var(--bg) 0%, transparent 100%);
 }
 .chip-bar-wrap.shadow-left::before { opacity: 1; }
 .chip-bar-wrap.shadow-right::after { opacity: 1; }

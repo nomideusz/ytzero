@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowDownToLine, Bell, Hash, ListVideo, MessageCircle, Sparkles, UsersRound } from "lucide-react";
+import { AlertTriangle, ArrowDownToLine, Hash, ListVideo, MessageCircle, Sparkles, UsersRound } from "lucide-react";
 import { api, type AppNotification } from "../api";
 import { subscribe } from "../events";
 import { useI18n } from "../i18n";
 import { handleVideoThumbnailError, img, videoThumbnail } from "../img";
 import "./LoadingState.css";
-import { Button, EmptyState, FloatingPopover, IconButton, List, ListButton, ListRow, ScrollArea } from "./ui";
+import { Button, EmptyState, FloatingPopover, List, ListButton, ListRow, ScrollArea } from "./ui";
 import "./NotificationCenter.css";
 import { formatAppDate, parseAppTimestamp } from "../dateTime";
 import { subscribeServerEvent } from "../serverEvents";
@@ -40,10 +40,10 @@ function NotificationListSkeleton({ rows = 3 }: { rows?: number }) {
   </div>;
 }
 
-export default function NotificationCenter() {
+/** Opened from the profile menu, which shows the unread count and holds the place this hangs from. */
+export default function NotificationCenter({ open, onOpenChange, onUnreadChange }: { open: boolean; onOpenChange: (open: boolean) => void; onUnreadChange: (unread: number) => void }) {
   const { t, locale, timeZone } = useI18n();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
   const [loaded, setLoaded] = useState(false);
@@ -60,6 +60,8 @@ export default function NotificationCenter() {
     return subscribeServerEvent("notifications", load);
   }, [load]);
   useEffect(() => subscribe("notifications-changed", load), [load]);
+  useEffect(() => { if (open) load(); }, [open, load]);
+  useEffect(() => onUnreadChange(unread), [onUnreadChange, unread]);
 
   const select = async (notification: AppNotification) => {
     if (!notification.read_at) {
@@ -67,7 +69,7 @@ export default function NotificationCenter() {
       setUnread((count) => Math.max(0, count - 1));
       await api.readNotification(notification.id).catch(load);
     }
-    setOpen(false);
+    onOpenChange(false);
     const socialPostTarget = notification.kind.startsWith("social_") && notification.payload.postId
       ? `/social/${encodeURIComponent(notification.payload.postId)}`
       : notification.target;
@@ -81,13 +83,12 @@ export default function NotificationCenter() {
     await api.readAllNotifications().catch(load);
   };
 
-  return <div className="profile-notifications-wrap">
-    <FloatingPopover
+  return <FloatingPopover
       open={open}
-      onOpenChange={(next) => { setOpen(next); if (next) load(); }}
+      onOpenChange={onOpenChange}
       align="end"
       className="profile-notifications-popover"
-      trigger={<IconButton variant="ghost" size="sm" className="profile-notifications-trigger" label={t("notifications")} icon={<><Bell />{unread > 0 && <span className="profile-notifications-count">{unread > 9 ? "9+" : unread}</span>}</>} />}
+      trigger={<span />}
     >
       <div className="profile-notifications-panel" role="dialog" aria-label={t("notifications")}>
       <div className="ui-popover__title">{t("notifications")}</div>
@@ -159,6 +160,5 @@ export default function NotificationCenter() {
         </>
       )}
       </div>
-    </FloatingPopover>
-  </div>;
+    </FloatingPopover>;
 }

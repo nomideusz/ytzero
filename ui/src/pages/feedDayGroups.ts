@@ -50,3 +50,19 @@ export function groupFeedByDay<T>(
   }
   return groups;
 }
+
+/**
+ * Where the first `rows` rows of the feed end. Every day starts its own row, so a short
+ * day uses one up; `items` is how many tiles of group `group` still belong to those rows.
+ */
+export function leadingRowsEnd(groupSizes: readonly number[], columns: number, rows: number): { group: number; items: number } {
+  const safeColumns = Math.max(1, Math.floor(columns));
+  let left = rows;
+  for (let group = 0; group < groupSizes.length; group += 1) {
+    const groupRows = Math.ceil(groupSizes[group] / safeColumns);
+    if (groupRows >= left) return { group, items: Math.min(groupSizes[group], left * safeColumns) };
+    left -= groupRows;
+  }
+  const last = Math.max(0, groupSizes.length - 1);
+  return { group: last, items: groupSizes[last] ?? 0 };
+}

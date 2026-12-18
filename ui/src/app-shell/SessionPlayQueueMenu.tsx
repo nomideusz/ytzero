@@ -10,16 +10,16 @@ import Popconfirm from "../components/Popconfirm";
 import { Button, EmptyState, Field, FloatingPopover, IconButton, Inline, Input, List, ListRow, Menu, MenuHeader, MenuItem, MenuSeparator, ScrollArea, Stack } from "../components/ui";
 import "./SessionPlayQueueMenu.css";
 
-export default function SessionPlayQueueMenu() {
+/** Opened from the profile menu, which also holds the place it hangs from. */
+export default function SessionPlayQueueMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const items = useSessionPlayQueue();
-  const [open, setOpen] = useState(false);
   const [view, setView] = useState<"queue" | "save">("queue");
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const setPopoverOpen = (next: boolean) => {
-    setOpen(next);
+    onOpenChange(next);
     if (!next) {
       setView("queue");
       setName("");
@@ -42,8 +42,7 @@ export default function SessionPlayQueueMenu() {
     } catch { emitToast(t("sessionQueueSaveFailed"), "danger"); }
     finally { setSaving(false); }
   };
-  const trigger = <Button variant="ghost" iconOnly aria-label={t("sessionQueue")}><ListVideo /></Button>;
-  return <FloatingPopover open={open} onOpenChange={setPopoverOpen} align="end" trigger={trigger}>
+  return <FloatingPopover open={open} onOpenChange={setPopoverOpen} align="end" trigger={<span />}>
     <section className="session-queue-menu" aria-label={t("sessionQueue")}>
       {view === "save" ? <>
         <MenuHeader onBack={() => setView("queue")} backLabel={t("back")}>{t("sessionQueueSave")}</MenuHeader>
