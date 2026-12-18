@@ -8,6 +8,7 @@ import { localChannelsFr } from "./features/localChannels/fr";
 import { feedDayDividersFr } from "./features/feedDayDividers/fr";
 import { scheduledProgressFr } from "./features/scheduledProgress/fr";
 import { commentsLimitFr } from "./features/commentsLimit/fr";
+import { dailymotionFr } from "./features/dailymotion/fr";
 import { liveChatFr } from "./features/liveChat/fr";
 import { feedBuilderFr } from "./features/feedBuilder/fr";
 import { clusterFr } from "./features/cluster/fr";
@@ -52,6 +53,7 @@ export const fr: Locale = {
     ...feedDayDividersFr,
     ...scheduledProgressFr,
     ...commentsLimitFr,
+    ...dailymotionFr,
     ...liveChatFr,
     ...feedBuilderFr,
     ...clusterFr,

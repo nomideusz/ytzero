@@ -3,6 +3,7 @@ import "./UserPlaylistPage.css";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ChevronDown, ChevronUp, Download, Edit3, Gauge, GripVertical, ListFilter, MoreHorizontal, Save, Trash2, X } from "lucide-react";
 import { api, type DownloadQuality, type UserPlaylist, type Video } from "../api";
+import { MosaicPage } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { STATE_ONLY_FEEDBACK } from "../videoCardKeep";
 import { VideoGridSkeleton, useDelayedVisibility } from "../components/LoadingState";
@@ -227,7 +228,7 @@ export default function UserPlaylistPage({ onPlay }: { onPlay: PlayVideo }) {
     { value: "title-desc", label: t("playlistSortTitleDesc") },
   ];
   const sortLabel = sortOptions.find((option) => option.value === sort)?.label ?? t("playlistSortAddedNewest");
-  if (!playlist && loading) return <><UserPlaylistHeaderSkeleton /><VideoGridSkeleton gridSize="sm" /></>;
+  if (!playlist && loading) return <MosaicPage><UserPlaylistHeaderSkeleton /><VideoGridSkeleton mosaic /></MosaicPage>;
   if (!playlist) return null;
   const playlistSettingsAction = <HeaderSettingsPopover
     open={settingsOpen}
@@ -322,7 +323,7 @@ export default function UserPlaylistPage({ onPlay }: { onPlay: PlayVideo }) {
   </Popover>;
 
   return (
-    <>
+    <MosaicPage>
       {editing ? (
         <div className="playlist-header">
           <div className="playlist-title-wrap">
@@ -359,11 +360,11 @@ export default function UserPlaylistPage({ onPlay }: { onPlay: PlayVideo }) {
       )}
 
       {loading && videos.length === 0 ? (
-        <VideoGridSkeleton gridSize="sm" />
+        <VideoGridSkeleton mosaic />
       ) : videos.length === 0 ? (
         <EmptyState art={<EmptyArt scene="playlistEmpty" />} title={t("playlistIsEmpty")} description={t("playlistIsEmptyHint")} />
       ) : (
-        <div className="video-grid video-grid--sm">
+        <div className="video-grid video-mosaic">
           {videos.map((v, index) => (
             <div key={v.video_id} className="playlist-order-card" data-playlist-video-id={v.video_id}>
               {editing && <div className="playlist-order-controls">
@@ -385,6 +386,6 @@ export default function UserPlaylistPage({ onPlay }: { onPlay: PlayVideo }) {
           ))}
         </div>
       )}
-    </>
+    </MosaicPage>
   );
 }

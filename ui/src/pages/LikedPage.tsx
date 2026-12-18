@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Clapperboard } from "lucide-react";
 import { api, type Video } from "../api";
 import { useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
+import { MosaicPage } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { STATE_ONLY_FEEDBACK } from "../videoCardKeep";
 import { VideoGridSkeleton } from "../components/LoadingState";
@@ -47,29 +47,23 @@ export default function LikedPage({ onPlay, shortsEnabled }: { onPlay: PlayVideo
   const playbackQueue: PlaybackQueueContext = { version: 1, kind: "liked", showShorts: includeShorts };
 
   return (
-    <>
-      <PageHeader title={t("navLiked")} />
-      {shortsEnabled && <div className="chip-bar liked-filter-bar">
-        <Chip
-          active={showShorts === true}
-          onClick={toggleShorts}
-        >
-          <Clapperboard size={13} />
-          {t("navShorts")}
-        </Chip>
-      </div>}
+    <MosaicPage>
+      <PageHeader
+        title={t("navLiked")}
+        actions={shortsEnabled && <Chip active={showShorts === true} onClick={toggleShorts}>{t("navShorts")}</Chip>}
+      />
       {loading && videos.length === 0 ? (
-        <VideoGridSkeleton />
+        <VideoGridSkeleton mosaic />
       ) : videos.length === 0 ? (
         <EmptyState art={<EmptyArt scene="nothingLiked" />} title={t("likedEmpty")} description={t("likedEmptyHint")} />
       ) : (
         <>
-          <div className="video-grid">
+          <div className="video-grid video-mosaic">
             {videos.map((v) => (
               <VideoCard key={v.video_id} video={v} onPlay={(video) => onPlay(video, playbackQueue)} onChanged={() => { setPage(0); load(0); }} keepAfter={STATE_ONLY_FEEDBACK} />
             ))}
           </div>
-          {loadingMore && <VideoGridSkeleton count={4} />}
+          {loadingMore && <VideoGridSkeleton count={4} mosaic />}
           {hasMore && !loadingMore && (
             <div className="load-more">
               <Button onClick={() => setPage((p) => p + 1)}>{t("loadMore")}</Button>
@@ -77,6 +71,6 @@ export default function LikedPage({ onPlay, shortsEnabled }: { onPlay: PlayVideo
           )}
         </>
       )}
-    </>
+    </MosaicPage>
   );
 }

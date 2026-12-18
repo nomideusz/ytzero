@@ -22,3 +22,9 @@
 /* Without a label the first word itself sits on the line of the words. */
 .mosaic-headline > .ui-tabs-wrap:first-child { margin-left: calc(var(--mosaic-inset) - 11px); }
 .mosaic-headline__tools { display: flex; flex: 0 0 auto; gap: 2px; margin-left: auto; padding: 0 8px; }
+
+/* Shared parts that stand directly on such a page start on the line of its words. */
+.mosaic-page .ui-page-header { margin: 0; padding: 0 var(--mosaic-inset) 14px; }
+.mosaic-page .ui-section-header { margin: 0; padding: 18px var(--mosaic-inset) 12px; }
+.mosaic-page > .ui-page-header + section > .mosaic-word:first-child,
+.mosaic-page > .ui-page-header + .mosaic-word { padding-top: 6px; }

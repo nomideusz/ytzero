@@ -7,6 +7,7 @@ import { localChannelsHu } from "./features/localChannels/hu";
 import { feedDayDividersHu } from "./features/feedDayDividers/hu";
 import { scheduledProgressHu } from "./features/scheduledProgress/hu";
 import { commentsLimitHu } from "./features/commentsLimit/hu";
+import { dailymotionHu } from "./features/dailymotion/hu";
 import { liveChatHu } from "./features/liveChat/hu";
 import { feedBuilderHu } from "./features/feedBuilder/hu";
 import { clusterHu } from "./features/cluster/hu";
@@ -52,6 +53,7 @@ export const hu: Locale = {
     ...feedDayDividersHu,
     ...scheduledProgressHu,
     ...commentsLimitHu,
+    ...dailymotionHu,
     ...liveChatHu,
     ...feedBuilderHu,
     ...clusterHu,

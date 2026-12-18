@@ -4,11 +4,12 @@ import { Link } from "react-router-dom";
 import { api, type Video } from "../api";
 import { useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
+import { MosaicPage, MosaicWord } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { STATE_ONLY_FEEDBACK } from "../videoCardKeep";
 import { DelayedSkeleton, SectionHeaderSkeleton, VideoGridSkeleton } from "../components/LoadingState";
 import { img } from "../img";
-import { Badge, EmptyState, PageHeader, SectionHeader } from "../components/ui";
+import { Badge, EmptyState, PageHeader } from "../components/ui";
 import EmptyArt from "../components/illustrations/EmptyArt";
 import { subscribeServerEvent } from "../serverEvents";
 import { loadLiveVideos } from "../liveActivity";
@@ -47,12 +48,12 @@ export default function LivePage({ onPlay }: { onPlay: (v: Video) => void }) {
     .sort((a, b) => b.length - a.length);
 
   return (
-    <div className="live-page">
+    <MosaicPage className="live-page">
       <PageHeader title={t("navLive")} />
       {loading && videos.length === 0 ? (
         <DelayedSkeleton>
-          <SectionHeaderSkeleton variant="uppercase" />
-          <VideoGridSkeleton delay={0} />
+          <SectionHeaderSkeleton />
+          <VideoGridSkeleton delay={0} mosaic />
         </DelayedSkeleton>
       ) : videos.length === 0 ? (
         <EmptyState art={<EmptyArt scene="offAir" />} title={t("liveEmpty")} description={t("liveEmptyHint")} />
@@ -60,8 +61,8 @@ export default function LivePage({ onPlay }: { onPlay: (v: Video) => void }) {
         <>
           {individualLive.length > 0 && (
             <>
-              <SectionHeader title={t("liveNow")} variant="uppercase" />
-              <div className="video-grid">
+              <MosaicWord>{t("liveNow")}</MosaicWord>
+              <div className="video-grid video-mosaic">
                 {individualLive.map((v) => (
                   <VideoCard key={v.video_id} video={v} onPlay={onPlay} onChanged={load} keepAfter={STATE_ONLY_FEEDBACK} />
                 ))}
@@ -81,7 +82,7 @@ export default function LivePage({ onPlay }: { onPlay: (v: Video) => void }) {
                   <span>{channel.channel_title}</span>
                   <Badge variant="danger" size="sm" className="live-channel-group-count">{group.length} LIVE</Badge>
                 </Link>
-                <div className="video-grid live-channel-group-grid">
+                <div className="video-grid video-mosaic">
                   {group.map((v) => (
                     <VideoCard key={v.video_id} video={v} onPlay={onPlay} onChanged={load} keepAfter={STATE_ONLY_FEEDBACK} />
                   ))}
@@ -91,8 +92,8 @@ export default function LivePage({ onPlay }: { onPlay: (v: Video) => void }) {
           })}
           {upcoming.length > 0 && (
             <>
-              <SectionHeader title={t("upcoming")} variant="uppercase" className={live.length > 0 ? "live-upcoming-header" : undefined} />
-              <div className="video-grid">
+              <MosaicWord>{t("upcoming")}</MosaicWord>
+              <div className="video-grid video-mosaic">
                 {upcoming.map((v) => (
                   <VideoCard key={v.video_id} video={v} onPlay={onPlay} onChanged={load} keepAfter={STATE_ONLY_FEEDBACK} />
                 ))}
@@ -101,6 +102,6 @@ export default function LivePage({ onPlay }: { onPlay: (v: Video) => void }) {
           )}
         </>
       )}
-    </div>
+    </MosaicPage>
   );
 }

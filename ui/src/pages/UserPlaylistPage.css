@@ -1,14 +1,16 @@
 /* ---------- user playlist page ---------- */
 .playlist-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 22px;
+  padding: 4px var(--mosaic-inset) 16px;
 }
 .playlist-title-wrap {
   display: flex;
   align-items: center;
+  flex: 1 1 280px;
   gap: 14px;
   min-width: 0;
 }
@@ -53,6 +55,8 @@
   align-items: center;
   flex-wrap: wrap;
 }
+.playlist-edit-row { min-width: 0; }
+.playlist-edit-row > .ui-input { flex: 1 1 130px; min-width: 0; }
 .playlist-edit-row input,
 .playlist-edit-row select {
   height: 36px;

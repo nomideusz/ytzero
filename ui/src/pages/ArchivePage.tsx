@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type Video } from "../api";
 import { useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
+import { MosaicPage } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { VideoGridSkeleton } from "../components/LoadingState";
 import { EmptyState, PageHeader } from "../components/ui";
@@ -28,19 +29,19 @@ export default function ArchivePage({ onPlay }: { onPlay: PlayVideo }) {
   const playbackQueue: PlaybackQueueContext = { version: 1, kind: "archive" };
 
   return (
-    <>
+    <MosaicPage>
       <PageHeader title={t("navArchive")} />
       {loading && videos.length === 0 ? (
-        <VideoGridSkeleton />
+        <VideoGridSkeleton mosaic />
       ) : videos.length === 0 ? (
         <EmptyState art={<EmptyArt scene="archiveEmpty" />} title={t("archiveEmpty")} description={t("archiveEmptyHint")} />
       ) : (
-        <div className="video-grid">
+        <div className="video-grid video-mosaic">
           {videos.map((v) => (
             <VideoCard key={v.video_id} video={v} onPlay={(video) => onPlay(video, playbackQueue)} onChanged={load} showRestore />
           ))}
         </div>
       )}
-    </>
+    </MosaicPage>
   );
 }

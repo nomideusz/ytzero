@@ -1,0 +1,15 @@
+export const dailymotionEn = {
+  dailymotionSearchPlaceholder: "Search Dailymotion…",
+  dailymotionSearching: "Searching…",
+  dailymotionNoResults: "No results",
+  dailymotionNoResultsHint: "Try other words.",
+  dailymotionChannelMissing: "Channel not found",
+  dailymotionChannelMissingHint: "This channel is no longer on Dailymotion.",
+  dailymotionNoVideos: "No videos",
+  dailymotionNoVideosHint: "This channel has nothing that can be played here.",
+  dailymotionVideoMissing: "Video not found",
+  dailymotionVideoMissingHint: "This video is no longer on Dailymotion.",
+  dailymotionFindingStream: "Finding the stream…",
+  dailymotionStreamRefused: "Cannot play this: Dailymotion refused the stream.",
+  dailymotionBackToVideo: "Back to video",
+};

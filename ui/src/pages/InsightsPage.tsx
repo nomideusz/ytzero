@@ -6,7 +6,7 @@ import { api, SB_CATEGORIES, type HouseholdInsights, type InsightProfileRef } fr
 import { img } from "../img";
 import { formatAgeUnit, formatVideoCount, useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
-import { EmptyState, SelectMenu } from "../components/ui";
+import { EmptyState, PageHeader, SegmentedControl, SelectMenu } from "../components/ui";
 import EmptyArt from "../components/illustrations/EmptyArt";
 import { formatCalendarDay } from "../dateTime";
 import { DelayedSkeleton } from "../components/LoadingState";
@@ -100,16 +100,10 @@ function InsightsSkeleton() {
   const { t } = useI18n();
   return (
     <div className="insights-page" role="status" aria-label={t("loading")}>
-      <header className="insights-hero" aria-hidden="true">
-        <div>
-          <span className="insights-eyebrow"><Activity size={15} /> {t("insightsEyebrow")}</span>
-          <h1>{t("insightsTitle")}</h1>
-        </div>
-        <div className="insights-filters">
-          <div className="skeleton insights-skeleton-select" />
-          <div className="skeleton insights-skeleton-range" />
-        </div>
-      </header>
+      <PageHeader title={t("insightsTitle")} description={t("insightsEyebrow")} actions={<>
+        <div className="skeleton insights-skeleton-range" aria-hidden="true" />
+        <div className="skeleton insights-skeleton-select" aria-hidden="true" />
+      </>} />
 
       <DelayedSkeleton>
         <section className="insights-summary" aria-hidden="true">
@@ -247,20 +241,15 @@ export default function InsightsPage({ shortsEnabled }: { shortsEnabled: boolean
 
   return (
     <div className="insights-page">
-      <header className="insights-hero">
-        <div>
-          <span className="insights-eyebrow"><Activity size={15} /> {t("insightsEyebrow")}</span>
-          <h1>{t("insightsTitle")}</h1>
-        </div>
-        <div className="insights-filters">
-          <div className="settings-select-row insights-profile-filter">
-            <SelectMenu floating label={t("insightsView")} value={profileId ?? "all"} options={[{ value: "all" as const, label: t("insightsHousehold") }, ...data.available_profiles.map((profile) => ({ value: profile.id, label: profile.name }))]} onChange={(next) => setProfileId(next === "all" ? null : next)} />
-          </div>
-          <div className="insights-range" aria-label={t("insightsPeriod")}>{RANGES.map((value) => (
-            <button className={days === value ? "active" : ""} key={value} onClick={() => setDays(value)}>{rangeLabels[value]}</button>
-          ))}</div>
-        </div>
-      </header>
+      <PageHeader title={t("insightsTitle")} description={t("insightsEyebrow")} actions={<>
+        <SegmentedControl
+          label={t("insightsPeriod")}
+          value={String(days)}
+          options={RANGES.map((value) => ({ value: String(value), label: rangeLabels[value] }))}
+          onChange={(value) => setDays(Number(value))}
+        />
+        <SelectMenu floating label={t("insightsView")} value={profileId ?? "all"} options={[{ value: "all" as const, label: t("insightsHousehold") }, ...data.available_profiles.map((profile) => ({ value: profile.id, label: profile.name }))]} onChange={(next) => setProfileId(next === "all" ? null : next)} />
+      </>} />
 
       {summary.total_seconds === 0 ? (
         <EmptyState art={<EmptyArt scene="noInsights" />} title={t("insightsNoData")} description={t("insightsNoDataHint")} />
@@ -330,7 +319,7 @@ export default function InsightsPage({ shortsEnabled }: { shortsEnabled: boolean
             <div className="insights-heatmap">
               {data.heatmap.map((day) => <div className="insights-heat-row" key={day.weekday}><strong>{weekdayLabels[day.weekday]}</strong>{day.hours.map((hour) => {
                 const ratio = hour.seconds / maxHeat;
-                return <span key={hour.hour} title={`${weekdayLabels[day.weekday]} ${hourLabel(hour.hour)}:00 · ${formatDuration(hour.seconds, locale)}`} style={{ background: `rgba(124, 92, 255, ${hour.seconds ? .14 + ratio * .86 : .045})` }} />;
+                return <span key={hour.hour} title={`${weekdayLabels[day.weekday]} ${hourLabel(hour.hour)}:00 · ${formatDuration(hour.seconds, locale)}`} style={{ background: `color-mix(in srgb, var(--accent) ${Math.round((hour.seconds ? .14 + ratio * .86 : .045) * 100)}%, transparent)` }} />;
               })}</div>)}
               <div className="insights-heat-row insights-heat-axis" aria-hidden="true"><span />{Array.from({ length: 24 }, (_, hour) => <em key={hour}>{hour % 3 === 0 ? hourLabel(hour) : ""}</em>)}</div>
             </div>

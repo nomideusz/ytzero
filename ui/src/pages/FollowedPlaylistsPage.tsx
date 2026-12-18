@@ -7,6 +7,7 @@ import { img } from "../img";
 import { formatTimeAgo, useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
 import { VideoThumbnail, watchProgress } from "../components/VideoThumbnail";
+import { MosaicPage } from "../components/MosaicPage";
 import { Badge, EmptyState, PageHeader } from "../components/ui";
 import EmptyArt from "../components/illustrations/EmptyArt";
 import ChannelPlaylistHero, { ChannelPlaylistHeroSkeleton } from "../components/ChannelPlaylistHero";
@@ -58,7 +59,7 @@ export default function FollowedPlaylistsPage() {
   useEffect(load, [load]);
 
   return (
-    <>
+    <MosaicPage>
       <PageHeader title={t("navFollowedPlaylists")} />
       {loading && playlists.length === 0 ? (
         <FollowedPlaylistsSkeleton />
@@ -100,6 +101,6 @@ export default function FollowedPlaylistsPage() {
           ))}
         </div>
       )}
-    </>
+    </MosaicPage>
   );
 }

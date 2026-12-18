@@ -8,6 +8,7 @@ import { localChannelsPl } from "./features/localChannels/pl";
 import { feedDayDividersPl } from "./features/feedDayDividers/pl";
 import { scheduledProgressPl } from "./features/scheduledProgress/pl";
 import { commentsLimitPl } from "./features/commentsLimit/pl";
+import { dailymotionPl } from "./features/dailymotion/pl";
 import { liveChatPl } from "./features/liveChat/pl";
 import { clusterPl } from "./features/cluster/pl";
 import { notificationsPl } from "./features/notifications/pl";
@@ -27,6 +28,7 @@ export const pl: Locale = {
     ...feedDayDividersPl,
     ...scheduledProgressPl,
     ...commentsLimitPl,
+    ...dailymotionPl,
     ...liveChatPl,
     ...clusterPl,
     ...notificationsPl,

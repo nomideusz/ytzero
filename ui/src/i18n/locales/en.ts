@@ -7,6 +7,7 @@ import { localChannelsEn } from "./features/localChannels/en";
 import { feedDayDividersEn } from "./features/feedDayDividers/en";
 import { scheduledProgressEn } from "./features/scheduledProgress/en";
 import { commentsLimitEn } from "./features/commentsLimit/en";
+import { dailymotionEn } from "./features/dailymotion/en";
 import { liveChatEn } from "./features/liveChat/en";
 import { clusterEn } from "./features/cluster/en";
 import { notificationsEn } from "./features/notifications/en";
@@ -27,6 +28,7 @@ export const en = {
     ...feedDayDividersEn,
     ...scheduledProgressEn,
     ...commentsLimitEn,
+    ...dailymotionEn,
     ...liveChatEn,
     ...clusterEn,
     ...notificationsEn,

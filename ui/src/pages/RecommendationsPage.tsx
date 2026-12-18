@@ -14,6 +14,7 @@ import type {
   RecommendationSummary,
   Video,
 } from "../api";
+import { MosaicPage, MosaicWord } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { DelayedSkeleton, VideoGridSkeleton } from "../components/LoadingState";
 import EmptyArt from "../components/illustrations/EmptyArt";
@@ -126,7 +127,7 @@ export default function RecommendationsPage({ onPlay, loadRecommendations }: Rec
   const playbackQueue: PlaybackQueueContext = { version: 1, kind: "recommendations" };
 
   return (
-    <div className="recommendations-page">
+    <MosaicPage className="recommendations-page">
       <header className="recommendations-heading">
         <div className="recommendations-heading__title-row">
           <h1>{title}</h1>
@@ -147,7 +148,6 @@ export default function RecommendationsPage({ onPlay, loadRecommendations }: Rec
             )}
             {pulseTags.map((tag) => (
               <div key={tag.id} className="recommendations-signal">
-                <Tag aria-hidden="true" />
                 <span className="recommendations-signal__copy">
                   <strong>{tag.name}</strong>
                   <small>{t("recommendationsPulseMinutes", { minutes: Math.max(1, Math.round(tag.seconds / 60)) })}</small>
@@ -156,7 +156,6 @@ export default function RecommendationsPage({ onPlay, loadRecommendations }: Rec
             ))}
             {pulseChannels.map((channel) => (
               <div key={channel.channel_id} className="recommendations-signal">
-                <UsersRound aria-hidden="true" />
                 <span className="recommendations-signal__copy">
                   <strong>{channel.title}</strong>
                   <small>{t("recommendationsPulseMinutes", { minutes: Math.max(1, Math.round(channel.seconds / 60)) })}</small>
@@ -165,7 +164,6 @@ export default function RecommendationsPage({ onPlay, loadRecommendations }: Rec
             ))}
             {summary && summary.partial_count > 0 && (
               <div className="recommendations-signal">
-                <CirclePlay aria-hidden="true" />
                 <span className="recommendations-signal__copy">
                   <strong>{t("recommendationsProgressTitle")}</strong>
                   <small>{t("recommendationsPartialCount", { count: summary.partial_count })}</small>
@@ -185,8 +183,8 @@ export default function RecommendationsPage({ onPlay, loadRecommendations }: Rec
 
       {suggested.length > 0 && (
         <section className="recommendations-suggested">
-          <h2>{t("moreLikeThis")} <span className="recommendations-suggested__origin">{t("relatedFromYoutube")}</span></h2>
-          <div className={`video-grid video-grid--${gridSize}`}>
+          <MosaicWord>{t("moreLikeThis")} <span className="recommendations-suggested__origin">{t("relatedFromYoutube")}</span></MosaicWord>
+          <div className={`video-grid video-grid--${gridSize} video-mosaic`}>
             {suggested.map((video) => (
               // Not in the library yet: the watch page imports it, as from the related panel.
               <VideoCard key={video.video_id} video={video} onPlay={(item) => navigate(`/watch/${item.video_id}`)}
@@ -198,7 +196,7 @@ export default function RecommendationsPage({ onPlay, loadRecommendations }: Rec
       )}
 
       {loading && videos.length === 0 ? (
-        <VideoGridSkeleton gridSize={gridSize} />
+        <VideoGridSkeleton gridSize={gridSize} mosaic />
       ) : error && videos.length === 0 ? (
         <EmptyState
           icon={<AlertTriangle />}
@@ -215,12 +213,12 @@ export default function RecommendationsPage({ onPlay, loadRecommendations }: Rec
         />
       ) : (
         <>
-          <div className={`video-grid video-grid--${gridSize}`}>
+          <div className={`video-grid video-grid--${gridSize} video-mosaic`}>
             {videos.map((video) => (
               <VideoCard key={video.video_id} video={video} onPlay={(item) => onPlay(item, playbackQueue)} onChanged={removeCard} showWatchProgress />
             ))}
           </div>
-          {loadingMore && <VideoGridSkeleton count={4} gridSize={gridSize} />}
+          {loadingMore && <VideoGridSkeleton count={4} gridSize={gridSize} mosaic />}
           {hasMore && !loadingMore && (
             <div className="recommendations-load-more">
               <Button ref={loadMoreRef} onClick={() => void load(page + 1, "append")}>{t("loadMore")}</Button>
@@ -228,6 +226,6 @@ export default function RecommendationsPage({ onPlay, loadRecommendations }: Rec
           )}
         </>
       )}
-    </div>
+    </MosaicPage>
   );
 }

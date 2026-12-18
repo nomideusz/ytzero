@@ -8,6 +8,7 @@ import { localChannelsPtBr } from "./features/localChannels/pt-BR";
 import { feedDayDividersPtBr } from "./features/feedDayDividers/pt-BR";
 import { scheduledProgressPtBr } from "./features/scheduledProgress/pt-BR";
 import { commentsLimitPtBr } from "./features/commentsLimit/pt-BR";
+import { dailymotionPtBr } from "./features/dailymotion/pt-BR";
 import { liveChatPtBr } from "./features/liveChat/pt-BR";
 import { feedBuilderPtBr } from "./features/feedBuilder/pt-BR";
 import { clusterPtBr } from "./features/cluster/pt-BR";
@@ -25,6 +26,7 @@ export const ptBR: Locale = {
     ...feedDayDividersPtBr,
     ...scheduledProgressPtBr,
     ...commentsLimitPtBr,
+    ...dailymotionPtBr,
     ...liveChatPtBr,
     ...feedBuilderPtBr,
     ...clusterPtBr,

@@ -8,6 +8,7 @@ import { localChannelsDe } from "./features/localChannels/de";
 import { feedDayDividersDe } from "./features/feedDayDividers/de";
 import { scheduledProgressDe } from "./features/scheduledProgress/de";
 import { commentsLimitDe } from "./features/commentsLimit/de";
+import { dailymotionDe } from "./features/dailymotion/de";
 import { liveChatDe } from "./features/liveChat/de";
 import { clusterDe } from "./features/cluster/de";
 import { notificationsDe } from "./features/notifications/de";
@@ -27,6 +28,7 @@ export const de: Locale = {
     ...feedDayDividersDe,
     ...scheduledProgressDe,
     ...commentsLimitDe,
+    ...dailymotionDe,
     ...liveChatDe,
     ...clusterDe,
     ...notificationsDe,

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import "./ChannelPlaylistPage.css";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Bell, Download, FileClock, Gauge, ListFilter, ListMinus, ListPlus, MoreHorizontal, RefreshCw } from "lucide-react";
+import { Bell, Download, Gauge, ListFilter, ListMinus, ListPlus, MoreHorizontal, RefreshCw } from "lucide-react";
 import { api, type DownloadQuality, type FollowedPlaylist, type Video } from "../api";
+import { MosaicPage, MosaicWord } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { STATE_ONLY_FEEDBACK } from "../videoCardKeep";
 import { VideoGridSkeleton } from "../components/LoadingState";
 import { useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
-import { EmptyState, IconButton, LocalToast, Menu, MenuItem, MenuSeparator, Popover, SectionHeader } from "../components/ui";
+import { EmptyState, IconButton, LocalToast, Menu, MenuItem, MenuSeparator, Popover } from "../components/ui";
 import Popconfirm from "../components/Popconfirm";
 import ChannelPlaylistHero, { ChannelPlaylistHeroSkeleton } from "../components/ChannelPlaylistHero";
 import PlaylistPlaybackActions from "../components/PlaylistPlaybackActions";
@@ -192,7 +192,7 @@ export default function ChannelPlaylistPage() {
   ];
   const sortLabel = sortOptions.find((option) => option.value === sort)?.label ?? t("playlistSortOrder");
 
-  if (loading && !playlist) return <><ChannelPlaylistHeroSkeleton /><VideoGridSkeleton gridSize="sm" /></>;
+  if (loading && !playlist) return <MosaicPage><ChannelPlaylistHeroSkeleton /><VideoGridSkeleton mosaic /></MosaicPage>;
   if (!playlist) return <EmptyState title={t("playlistUnavailable")} />;
   const followed = Boolean(playlist.followed);
   const followRequiredHint = followed ? undefined : t("playlistFollowRequiredHint");
@@ -206,7 +206,7 @@ export default function ChannelPlaylistPage() {
       </Popconfirm>
     : <MenuItem icon={<Download />} onClick={() => { setActionsOpen(false); void downloadAll(); }}>{t("playlistDownloadAll")}</MenuItem>;
 
-  return <>
+  return <MosaicPage>
     <ChannelPlaylistHero playlist={playlist} actions={<>
           <PlaylistPlaybackActions videos={orderedPlaylistVideos} disabled={loading} onPlay={playPlaylistVideo} />
           {Boolean(playlist.followed) && <PublicShareControl resourceType="followed_playlist" resourceId={playlist.playlist_id} />}
@@ -298,11 +298,11 @@ export default function ChannelPlaylistPage() {
             </Menu>
           </Popover>
         </>} />
-    {loading ? <VideoGridSkeleton gridSize="sm" /> : videos.length === 0 && processingVideos.length === 0 ? <EmptyState title={t("playlistIsEmpty")} /> : videos.length > 0 ?
-      <div className="video-grid video-grid--sm">{videos.map((video) => <VideoCard key={video.video_id} video={video} onPlay={playPlaylistVideo} onChanged={load} keepAfter={STATE_ONLY_FEEDBACK} />)}</div> : null}
-    {!loading && processingVideos.length > 0 && <section className="channel-playlist-processing">
-      <SectionHeader title={t("processing")} icon={<FileClock />} />
-      <div className="video-grid video-grid--sm">{processingVideos.map((video) => <VideoCard key={video.video_id} video={video} onPlay={playPlaylistVideo} onChanged={load} keepAfter={STATE_ONLY_FEEDBACK} />)}</div>
+    {loading ? <VideoGridSkeleton mosaic /> : videos.length === 0 && processingVideos.length === 0 ? <EmptyState title={t("playlistIsEmpty")} /> : videos.length > 0 ?
+      <div className="video-grid video-mosaic">{videos.map((video) => <VideoCard key={video.video_id} video={video} onPlay={playPlaylistVideo} onChanged={load} keepAfter={STATE_ONLY_FEEDBACK} />)}</div> : null}
+    {!loading && processingVideos.length > 0 && <section>
+      <MosaicWord>{t("processing")}</MosaicWord>
+      <div className="video-grid video-mosaic">{processingVideos.map((video) => <VideoCard key={video.video_id} video={video} onPlay={playPlaylistVideo} onChanged={load} keepAfter={STATE_ONLY_FEEDBACK} />)}</div>
     </section>}
-  </>;
+  </MosaicPage>;
 }

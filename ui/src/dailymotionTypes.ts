@@ -31,11 +31,3 @@ export function dailymotionClock(seconds: number | null): string {
     .map((part, index) => index === 0 ? String(part) : String(part).padStart(2, "0"))
     .join(":");
 }
-
-export function dailymotionCount(value: number | null, one: string, many = `${one}s`): string {
-  if (value == null) return "";
-  const rounded = value >= 1_000_000 ? `${(value / 1_000_000).toFixed(1)} M`
-    : value >= 1_000 ? `${Math.round(value / 1_000)} k`
-    : String(value);
-  return `${rounded} ${value > 1 ? many : one}`;
-}

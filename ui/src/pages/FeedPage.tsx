@@ -51,7 +51,6 @@ function FeedOnboarding() {
     <section className="feed-onboarding">
       <div className="feed-onboarding-icon"><Inbox /></div>
       <div className="feed-onboarding-copy">
-        <span className="feed-onboarding-eyebrow">YT Zero</span>
         <h1>{t("feedOnboardingTitle")}</h1>
         <p>{t("feedOnboardingDescription")}</p>
       </div>

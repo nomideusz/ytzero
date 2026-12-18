@@ -3,9 +3,9 @@
 .recommendations-heading {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  margin-bottom: 16px;
+  gap: 2px;
   min-width: 0;
+  padding: 0 var(--mosaic-inset) 14px;
 }
 
 .recommendations-heading__title-row {
@@ -16,64 +16,46 @@
 }
 
 .recommendations-heading h1 {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -.2px;
+  font-size: 21px;
+  font-weight: 400;
   margin: 0;
   white-space: nowrap;
 }
 
+/* Why these: one quiet line. */
 .recommendations-signals {
+  align-items: baseline;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   min-width: 0;
 }
 
 .recommendations-signals__label {
   color: var(--text-2);
   font-size: 12.5px;
-  font-weight: 650;
   white-space: nowrap;
 }
 
 .recommendations-signals__items {
-  align-items: stretch;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-}
-
-.recommendations-signal {
-  align-items: center;
-  background: var(--surface-2);
-  border-radius: var(--radius);
-  display: flex;
-  gap: 7px;
-  min-width: 0;
-  padding: 5px 8px;
-}
-
-.recommendations-signal > svg {
-  color: var(--text-3);
-  flex: 0 0 auto;
-  height: 15px;
-  width: 15px;
+  gap: 4px 16px;
 }
 
 .recommendations-signal__copy {
+  align-items: baseline;
   display: flex;
-  flex-direction: column;
-  line-height: 1.2;
+  gap: 6px;
   min-width: 0;
 }
 
-.recommendations-signal__copy strong { color: var(--text); font-size: 12.5px; font-weight: 650; }
+.recommendations-signal__copy strong { color: var(--text); font-size: 12.5px; font-weight: 400; }
 .recommendations-signal__copy small { color: var(--text-3); font-size: 11px; }
 
 .recommendations-signal-skeleton {
-  height: 38px;
-  width: 150px;
+  height: 14px;
+  width: 110px;
 }
 
 .recommendations-inline-error {
@@ -98,6 +80,6 @@
   .recommendations-inline-error .ui-alert__copy > div { align-items: flex-start; flex-direction: column; }
 }
 
-.recommendations-suggested { margin-bottom: 28px; }
-.recommendations-suggested h2 { font-size: 15px; font-weight: 700; margin: 0 0 12px; }
-.recommendations-suggested__origin { color: var(--text-3); font-size: 11px; font-weight: 400; margin-left: 8px; }
+.recommendations-suggested { margin-bottom: 14px; }
+.recommendations-suggested > .mosaic-word { padding-top: 2px; }
+.recommendations-suggested__origin { color: var(--text-3); font-size: 11px; letter-spacing: normal; margin-left: 8px; }

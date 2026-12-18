@@ -8,6 +8,7 @@ import { localChannelsRu } from "./features/localChannels/ru";
 import { feedDayDividersRu } from "./features/feedDayDividers/ru";
 import { scheduledProgressRu } from "./features/scheduledProgress/ru";
 import { commentsLimitRu } from "./features/commentsLimit/ru";
+import { dailymotionRu } from "./features/dailymotion/ru";
 import { liveChatRu } from "./features/liveChat/ru";
 import { feedBuilderRu } from "./features/feedBuilder/ru";
 import { clusterRu } from "./features/cluster/ru";
@@ -25,6 +26,7 @@ export const ru: Locale = {
     ...feedDayDividersRu,
     ...scheduledProgressRu,
     ...commentsLimitRu,
+    ...dailymotionRu,
     ...liveChatRu,
     ...feedBuilderRu,
     ...clusterRu,

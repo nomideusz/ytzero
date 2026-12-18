@@ -188,7 +188,15 @@ New videos come before unfinished ones. Choosing a channel or tag hides the shel
 Wrap the page in `MosaicPage`, label its parts with `MosaicWord`, and put filters and tools on a `MosaicHeadline` with `Tabs variant="words"` (`ui/src/components/MosaicPage.tsx`).
 
 - **Channel:** banner to both edges, then one compact header: avatar, name, numbers, one line of description that opens to the rest, tags. Tabs are words with plain counts; the search beside them is underlined like the one in the top bar. Tiles show the date on hover, never the channel.
-- **Search:** what the library has, then "Results" with the sources as words. Channels are people in a row, not cards. Tiles here keep a second line (channel, views, age), because the channel is often unknown. No other mosaic has a second line; one that needs it sets `--mosaic-words` so the action bar moves down.
+- **Search:** what the library has, then "Results" with the sources as words. Channels are people in a row, not cards. Tiles here keep a second line (channel, views, age), because the channel is often unknown. No other mosaic of the library has a second line; one that needs it sets `--mosaic-words` so the action bar moves down.
+- **History, Liked, Rejected, Live, Recommendations, playlists:** a `PageHeader` with the page's name, then the tiles. Days, "Live now" and channels are `MosaicWord`s. The one filter or tool a page has sits at the end of its header. Why something is recommended is one quiet line of names, not chips.
+- **Scheduled:** rows, not tiles, because the time of each video is the point. The pictures are 168px wide and start where tiles start.
+- **A playlist from YouTube:** its picture, name, channel and buttons stand on the page itself, without a panel.
+- **Dailymotion:** the same grid with its own tile (`DailymotionCard`), which keeps the channel on a second line.
+
+### Pages that are not video
+
+Subscriptions, Downloads, Bookmarks, Pulse, Clean up and Settings keep the normal content gutter. Channels are people: picture, name, numbers and tags with no box around them, in columns of at least 260px. Pulse draws time in the accent, Shorts in sand (`--insights-shorts`) and live in `--live`; its panels use the `--card-*` tokens.
 
 ### Watch page
 

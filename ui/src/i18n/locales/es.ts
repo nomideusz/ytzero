@@ -7,6 +7,7 @@ import { localChannelsEs } from "./features/localChannels/es";
 import { feedDayDividersEs } from "./features/feedDayDividers/es";
 import { scheduledProgressEs } from "./features/scheduledProgress/es";
 import { commentsLimitEs } from "./features/commentsLimit/es";
+import { dailymotionEs } from "./features/dailymotion/es";
 import { liveChatEs } from "./features/liveChat/es";
 import { feedBuilderEs } from "./features/feedBuilder/es";
 import { clusterEs } from "./features/cluster/es";
@@ -25,6 +26,7 @@ export const es: Locale = {
     ...feedDayDividersEs,
     ...scheduledProgressEs,
     ...commentsLimitEs,
+    ...dailymotionEs,
     ...liveChatEs,
     ...feedBuilderEs,
     ...clusterEs,

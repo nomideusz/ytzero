@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type Video } from "../api";
 import { useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
+import { MosaicPage, MosaicWord } from "../components/MosaicPage";
 import VideoCard from "../components/VideoCard";
 import { STATE_ONLY_FEEDBACK } from "../videoCardKeep";
 import { DelayedSkeleton, SectionHeaderSkeleton, VideoGridSkeleton } from "../components/LoadingState";
-import { Button, EmptyState, PageHeader, SectionHeader } from "../components/ui";
+import { Button, EmptyState, PageHeader } from "../components/ui";
 import EmptyArt from "../components/illustrations/EmptyArt";
 import { appDayKey, calendarDayDifference, formatCalendarDay } from "../dateTime";
 import type { PlayVideo, PlaybackQueueContext } from "../playbackQueue";
-import "./HistoryPage.css";
 
 export default function HistoryPage({ onPlay, allowHistoryDeletion }: { onPlay: PlayVideo; allowHistoryDeletion: boolean }) {
   const { t, locale, timeZone } = useI18n();
@@ -91,13 +91,13 @@ export default function HistoryPage({ onPlay, allowHistoryDeletion }: { onPlay: 
   };
 
   return (
-    <>
+    <MosaicPage>
       <PageHeader title={t("historyTitle")} />
       {loading && videos.length === 0 ? (
         <DelayedSkeleton>
-          <section className="history-day-section">
+          <section>
             <SectionHeaderSkeleton />
-            <VideoGridSkeleton delay={0} />
+            <VideoGridSkeleton delay={0} mosaic />
           </section>
         </DelayedSkeleton>
       ) : videos.length === 0 ? (
@@ -105,9 +105,9 @@ export default function HistoryPage({ onPlay, allowHistoryDeletion }: { onPlay: 
       ) : (
         <>
           {groups.map((group) => (
-            <section key={group.key} className="history-day-section">
-              <SectionHeader title={groupLabel(group.key)} />
-              <div className="video-grid">
+            <section key={group.key}>
+              <MosaicWord>{groupLabel(group.key)}</MosaicWord>
+              <div className="video-grid video-mosaic">
                 {group.videos.map((v) => (
                   <VideoCard
                     key={`${v.history_id ?? v.video_id}`}
@@ -122,7 +122,7 @@ export default function HistoryPage({ onPlay, allowHistoryDeletion }: { onPlay: 
               </div>
             </section>
           ))}
-          {loadingMore && <VideoGridSkeleton count={4} />}
+          {loadingMore && <VideoGridSkeleton count={4} mosaic />}
           {hasMore && !loadingMore && (
             <div className="load-more">
               <Button ref={loadMoreRef} onClick={() => setPage((p) => p + 1)}>{t("loadMore")}</Button>
@@ -130,6 +130,6 @@ export default function HistoryPage({ onPlay, allowHistoryDeletion }: { onPlay: 
           )}
         </>
       )}
-    </>
+    </MosaicPage>
   );
 }

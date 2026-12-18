@@ -4,7 +4,8 @@ import { Headphones, Subtitles, Video } from "lucide-react";
 import DailymotionCard from "../components/DailymotionCard";
 import { useVideoHlsSource } from "../components/useVideoHlsSource";
 import { Button, EmptyState } from "../components/ui";
-import { dailymotionCount, type DailymotionVideo } from "../dailymotionTypes";
+import type { DailymotionVideo } from "../dailymotionTypes";
+import { formatViewsCount, useI18n } from "../i18n";
 import { mediaPlaybackState } from "../mediaSessionState";
 import { useDocumentTitle } from "../useDocumentTitle";
 import "./DailymotionPage.css";
@@ -13,6 +14,7 @@ import { flushProgressWrite, queueProgressWrite } from "../progressWriteQueue";
 
 interface SubtitleTrack { lang: string; label: string; src: string }
 type Mode = "video" | "audio";
+type StreamStatus = "finding" | "ready" | "refused";
 
 /**
  * One video, and their suggestions beside it.
@@ -24,12 +26,13 @@ type Mode = "video" | "audio";
  */
 export default function DailymotionVideoPage() {
   const { id = "" } = useParams();
+  const { t, language } = useI18n();
   const [video, setVideo] = useState<DailymotionVideo & { description: string } | null>(null);
   const [related, setRelated] = useState<DailymotionVideo[]>([]);
   const [subtitles, setSubtitles] = useState<SubtitleTrack[]>([]);
   const [showSubtitles, setShowSubtitles] = useState(false);
   const [mode, setMode] = useState<Mode>("video");
-  const [status, setStatus] = useState("Résolution du flux…");
+  const [status, setStatus] = useState<StreamStatus>("finding");
   const [notFound, setNotFound] = useState(false);
   /** Where the reader was when they switched mode, so the switch is not a restart. */
   const positionRef = useRef(0);
@@ -83,7 +86,7 @@ export default function DailymotionVideoPage() {
     return () => { cancelled = true; };
   }, [id]);
 
-  if (notFound) return <EmptyState title="Vidéo introuvable" description="Cette vidéo n'existe plus chez Dailymotion." />;
+  if (notFound) return <EmptyState title={t("dailymotionVideoMissing")} description={t("dailymotionVideoMissingHint")} />;
 
   return (
     <div className="dm-watch">
@@ -108,13 +111,13 @@ export default function DailymotionVideoPage() {
             onStatus={setStatus}
           />
         )}
-        {status && <p className="dm-player-status">{status}</p>}
+        {status !== "ready" && <p className="dm-player-status">{t(status === "finding" ? "dailymotionFindingStream" : "dailymotionStreamRefused")}</p>}
 
         <div className="dm-player-actions">
           <Button size="sm" variant={mode === "audio" ? "primary" : "ghost"}
             leadingIcon={mode === "audio" ? <Video size={14} /> : <Headphones size={14} />}
             onClick={() => setMode((current) => current === "audio" ? "video" : "audio")}>
-            {mode === "audio" ? "Revenir à la vidéo" : "Audio seul"}
+            {mode === "audio" ? t("dailymotionBackToVideo") : t("playerAudioMode")}
           </Button>
           {mode === "video" && subtitles[0] && (
             <Button size="sm" variant={showSubtitles ? "primary" : "ghost"} leadingIcon={<Subtitles size={14} />}
@@ -129,7 +132,7 @@ export default function DailymotionVideoPage() {
             <h1>{video.title}</h1>
             <p className="dm-watch-by">
               {video.channelTitle}
-              {video.views != null && <> · {dailymotionCount(video.views, "vue")}</>}
+              {video.views != null && <> · {formatViewsCount(video.views, language)}</>}
             </p>
             {video.description && <p className="dm-watch-desc">{video.description}</p>}
           </div>
@@ -137,7 +140,7 @@ export default function DailymotionVideoPage() {
       </div>
 
       <aside className="dm-watch-side">
-        <h2 className="dm-section-title">Suggestions</h2>
+        <h2 className="dm-section-title">{t("moreLikeThis")}</h2>
         {related.map((suggestion) => <DailymotionCard key={suggestion.videoId} video={suggestion} compact />)}
       </aside>
     </div>
@@ -159,7 +162,7 @@ function DailymotionMedia({ mode, videoId, video, showSubtitles, positionRef, on
   video: (DailymotionVideo & { description: string }) | null;
   showSubtitles: boolean;
   positionRef: MutableRefObject<number>;
-  onStatus: (status: string) => void;
+  onStatus: (status: StreamStatus) => void;
 }) {
   const mediaRef = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const [hls, setHls] = useState<import("hls.js").default | null>(null);
@@ -167,9 +170,9 @@ function DailymotionMedia({ mode, videoId, video, showSubtitles, positionRef, on
   useVideoHlsSource({
     active: true,
     mediaRef: mediaRef as RefObject<HTMLVideoElement | null>,
-    onFatalError: () => onStatus("Lecture impossible — Dailymotion a refusé le flux."),
+    onFatalError: () => onStatus("refused"),
     onInstance: setHls,
-    onReady: () => onStatus(""),
+    onReady: () => onStatus("ready"),
     // Their tracks do not start at the same instant; only hls.js lines them up.
     preferHlsJs: true,
     src: `/api/dailymotion/videos/${videoId}/hls.m3u8`,

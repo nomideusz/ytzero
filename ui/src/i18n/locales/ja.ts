@@ -8,6 +8,7 @@ import { localChannelsJa } from "./features/localChannels/ja";
 import { feedDayDividersJa } from "./features/feedDayDividers/ja";
 import { scheduledProgressJa } from "./features/scheduledProgress/ja";
 import { commentsLimitJa } from "./features/commentsLimit/ja";
+import { dailymotionJa } from "./features/dailymotion/ja";
 import { liveChatJa } from "./features/liveChat/ja";
 import { feedBuilderJa } from "./features/feedBuilder/ja";
 import { clusterJa } from "./features/cluster/ja";
@@ -25,6 +26,7 @@ export const ja: Locale = {
     ...feedDayDividersJa,
     ...scheduledProgressJa,
     ...commentsLimitJa,
+    ...dailymotionJa,
     ...liveChatJa,
     ...feedBuilderJa,
     ...clusterJa,

@@ -1,9 +1,11 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { Radio, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import DailymotionCard from "../components/DailymotionCard";
 import { Button, EmptyState, Input, PageHeader } from "../components/ui";
-import { dailymotionCount, type DailymotionSearch } from "../dailymotionTypes";
+import { MosaicPage, MosaicWord } from "../components/MosaicPage";
+import type { DailymotionSearch } from "../dailymotionTypes";
+import { compactNumber, formatVideoCount, useI18n } from "../i18n";
 import { useDocumentTitle } from "../useDocumentTitle";
 import "./DailymotionPage.css";
 
@@ -19,6 +21,7 @@ import "./DailymotionPage.css";
  */
 export default function DailymotionPage() {
   useDocumentTitle("Dailymotion");
+  const { t, language } = useI18n();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<DailymotionSearch | null>(null);
   const [searching, setSearching] = useState(false);
@@ -44,37 +47,37 @@ export default function DailymotionPage() {
   const empty = results && results.videos.length === 0 && results.channels.length === 0 && results.live.length === 0;
 
   return (
-    <>
+    <MosaicPage className="dm-page">
       <PageHeader title="Dailymotion" />
       <form className="dm-search" onSubmit={(event) => { event.preventDefault(); void search(query); }}>
-        <Input value={query} placeholder="Rechercher sur Dailymotion…" onChange={(event) => setQuery(event.target.value)} />
+        <Input value={query} placeholder={t("dailymotionSearchPlaceholder")} onChange={(event) => setQuery(event.target.value)} />
         <Button type="submit" variant="primary" leadingIcon={<Search size={16} />} disabled={searching || !query.trim()}>
-          {searching ? "Recherche…" : "Rechercher"}
+          {searching ? t("dailymotionSearching") : t("search")}
         </Button>
       </form>
 
       {error && <p className="dm-error">{error}</p>}
-      {empty && !searching && !error && <EmptyState title="Aucun résultat" description="Essayez d'autres mots." />}
+      {empty && !searching && !error && <EmptyState title={t("dailymotionNoResults")} description={t("dailymotionNoResultsHint")} />}
 
       {results && results.live.length > 0 && (
-        <section className="dm-section">
-          <h2 className="dm-section-title"><Radio size={15} /> En direct</h2>
-          <div className="dm-grid">
+        <section>
+          <MosaicWord>{t("liveNow")}</MosaicWord>
+          <div className="video-grid video-mosaic">
             {results.live.map((video) => <DailymotionCard key={video.videoId} video={video} />)}
           </div>
         </section>
       )}
 
       {results && results.channels.length > 0 && (
-        <section className="dm-section">
-          <h2 className="dm-section-title">Chaînes</h2>
+        <section>
+          <MosaicWord>{t("channels")}</MosaicWord>
           <div className="dm-channels">
             {results.channels.map((channel) => (
               <Link key={channel.channelId} className="dm-channel-card" to={`/dailymotion/channel/${channel.channelId}`}>
                 {channel.avatar && <img src={channel.avatar} alt="" loading="lazy" />}
                 <span>
                   <strong>{channel.name}</strong>
-                  <small>{[dailymotionCount(channel.videos, "vidéo"), dailymotionCount(channel.followers, "abonné")].filter(Boolean).join(" · ")}</small>
+                  <small>{[channel.videos != null && formatVideoCount(channel.videos, language), channel.followers != null && `${compactNumber(channel.followers, language)} ${t("subscribers")}`].filter(Boolean).join(" · ")}</small>
                 </span>
               </Link>
             ))}
@@ -83,13 +86,13 @@ export default function DailymotionPage() {
       )}
 
       {results && results.videos.length > 0 && (
-        <section className="dm-section">
-          <h2 className="dm-section-title">Vidéos</h2>
-          <div className="dm-grid">
+        <section>
+          <MosaicWord>{t("videos")}</MosaicWord>
+          <div className="video-grid video-mosaic">
             {results.videos.map((video) => <DailymotionCard key={video.videoId} video={video} />)}
           </div>
         </section>
       )}
-    </>
+    </MosaicPage>
   );
 }

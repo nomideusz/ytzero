@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import "./WatchlistPage.css";
-import { Coffee, Sun, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api, type Bucket, type Video } from "../api";
 import { emit } from "../events";
@@ -10,17 +10,18 @@ import { SchedulePicker } from "../components/VideoScheduleActions";
 import { formatVideoDuration, parseVideoDurationSeconds } from "../components/VideoCard";
 import { DelayedSkeleton, SectionHeaderSkeleton } from "../components/LoadingState";
 import { VideoThumbnail, watchProgress } from "../components/VideoThumbnail";
-import { EmptyState, IconButton, LocalToast, PageHeader, SectionHeader, SelectMenu } from "../components/ui";
+import { MosaicPage, MosaicWord } from "../components/MosaicPage";
+import { EmptyState, IconButton, LocalToast, PageHeader, SelectMenu } from "../components/ui";
 import EmptyArt from "../components/illustrations/EmptyArt";
 import { img } from "../img";
 import { addCalendarDays, appDayKey, formatAppDate, formatAppTime, parseAppTimestamp } from "../dateTime";
 import type { PlaybackQueueContext, WatchlistSort } from "../playbackQueue";
 
 const BUCKET_ORDER: Bucket[] = ["today", "tonight", "tomorrow", "tomorrow_evening", "weekend"];
-const BUCKET_SECTIONS: { id: string; labelKey: I18nKey; Icon: typeof Sun; buckets: Bucket[] }[] = [
-  { id: "today", labelKey: "groupToday", Icon: Sun, buckets: ["today", "tonight"] },
-  { id: "tomorrow", labelKey: "groupTomorrow", Icon: Sun, buckets: ["tomorrow", "tomorrow_evening"] },
-  { id: "weekend", labelKey: "groupWeekend", Icon: Coffee, buckets: ["weekend"] },
+const BUCKET_SECTIONS: { id: string; labelKey: I18nKey; buckets: Bucket[] }[] = [
+  { id: "today", labelKey: "groupToday", buckets: ["today", "tonight"] },
+  { id: "tomorrow", labelKey: "groupTomorrow", buckets: ["tomorrow", "tomorrow_evening"] },
+  { id: "weekend", labelKey: "groupWeekend", buckets: ["weekend"] },
 ];
 
 type TranslateFn = ReturnType<typeof useI18n>["t"];
@@ -119,7 +120,7 @@ export default function WatchlistPage() {
   const playbackQueue: PlaybackQueueContext = { version: 1, kind: "watchlist", sort, dueOnly: false };
 
   return (
-    <>
+    <MosaicPage className="watchlist-page">
       <PageHeader
         title={t("navWatchlist")}
         actions={videos.length > 0 ? (
@@ -146,10 +147,10 @@ export default function WatchlistPage() {
         <EmptyState art={<EmptyArt scene="scheduleClear" />} title={t("watchlistEmpty")} description={t("watchlistEmptyHint")} />
       ) : (
         <>
-          {sections.map(({ id, labelKey, Icon, items }) => {
+          {sections.map(({ id, labelKey, items }) => {
             return (
               <section key={id} className="bucket-section">
-                <SectionHeader icon={<Icon />} title={t(labelKey)} />
+                <MosaicWord>{t(labelKey)}</MosaicWord>
                 <div className="scheduled-list">
                   {items.map((v) => (
                     <article key={v.video_id} className="scheduled-item">
@@ -184,6 +185,6 @@ export default function WatchlistPage() {
           })}
         </>
       )}
-    </>
+    </MosaicPage>
   );
 }
