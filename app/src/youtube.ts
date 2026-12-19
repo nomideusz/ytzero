@@ -16,6 +16,7 @@ import { inferIsShortFromMetadata } from "./shortClassification";
 import { resolveYouTubeLanguage, youtubeRequestHeaders, youtubeRssHeaders, type ResolvedYouTubeLanguage } from "./youtubeRequestLanguage";
 import { MetadataCookieFallbackBudget, retryVideoInfoWithCookies } from "./videoMetadataFallback";
 import { AsyncTtlCache } from "./asyncTtlCache";
+import { parseEmbedPreview, videoInfoFromWatchPageDetails } from "./videoPageDetails";
 import { readYouTubeBodyWithCookies, readYouTubeResponseWithCookies, refreshYouTubeResponseCookies } from "./youtubeCookieJar";
 import { log } from "./logger";
 export { DeletedVideoError, fetchVideoOEmbed, fetchVideoOEmbedAvailability, isDeletedVideoError, isPrivateVideoError, PrivateVideoError, videoOEmbedAvailabilityFromStatus } from "./youtubeVideoAvailability";
@@ -1237,6 +1238,12 @@ export interface FetchVideoInfoOptions {
    */
   related?: { videos: RelatedVideo[] };
   language?: PanelLanguage;
+  /**
+   * Somebody is waiting for this one video, so when the player is refused and
+   * cookies do not help, describe it from the pages around the player. These
+   * requests pass the refusal gate; background lookups must not ask for them.
+   */
+  pageDetails?: boolean;
 }
 
 /**
@@ -1338,6 +1345,35 @@ async function fetchVideoInfoAnonymously(
   return result;
 }
 
+/** The player is refused, not the page: see videoPageDetails. */
+async function fetchVideoInfoFromPages(videoId: string, refusal: unknown, options: FetchVideoInfoOptions): Promise<VideoInfo> {
+  const language = resolveYouTubeLanguage(options.userId);
+  const headers = youtubeRequestHeaders(options.userId, language, false);
+  const [html, embed] = await Promise.all([
+    youtubeFetch(`https://www.youtube.com/watch?v=${videoId}`, { headers }).then((res) => res.ok ? res.text() : ""),
+    // The preview is only shown to a page that embeds the video, and which page
+    // that is makes no difference, so the address of this instance stays out.
+    youtubeFetch(`https://www.youtube.com/embed/${videoId}`, { headers: { ...headers, Referer: "https://example.com/" } })
+      .then(async (res) => res.ok ? parseEmbedPreview(await res.text()) : null)
+      .catch(() => null),
+  ]);
+  if (!html) throw refusal;
+  const initialData = extractInitialData(html);
+  let info: VideoInfo | null = null;
+  try {
+    info = videoInfoFromPlayerResponse(videoId, extractVariable(html, "ytInitialPlayerResponse"));
+    info.title = titleFromWatchInitialData(initialData) ?? info.title;
+  } catch (error) {
+    // Private, removed or unplayable is an answer about the video.
+    if (!isYouTubeRefusalError(error)) throw error;
+    info = videoInfoFromWatchPageDetails(videoId, initialData, embed, language.hl);
+  }
+  if (!info) throw refusal;
+  if (options.related) options.related.videos = relatedVideosFromWatchPage(initialData, 40, options.language ?? "en");
+  log.info("youtube.metadata_from_pages", { videoId, duration: info.duration !== null, publishedAt: info.publishedAt !== null });
+  return info;
+}
+
 export async function fetchVideoInfo(videoId: string, options: FetchVideoInfoOptions = {}): Promise<VideoInfo> {
   const cacheKey = `${resolveYouTubeLanguage(options.userId).cacheKey}:${videoId}`;
   return videoInfoCache.run(cacheKey, async () => {
@@ -1345,10 +1381,15 @@ export async function fetchVideoInfo(videoId: string, options: FetchVideoInfoOpt
       return await fetchVideoInfoAnonymously(videoId, options.userId, options);
     } catch (error) {
       if (!isYouTubeRefusalError(error)) throw error;
-      return await retryVideoInfoWithCookies(videoId, error, {
-        userId: options.userId,
-        budget: options.cookieFallbackBudget,
-      });
+      try {
+        return await retryVideoInfoWithCookies(videoId, error, {
+          userId: options.userId,
+          budget: options.cookieFallbackBudget,
+        });
+      } catch (retryError) {
+        if (!options.pageDetails || isPrivateVideoError(retryError) || isDeletedVideoError(retryError)) throw retryError;
+        return await fetchVideoInfoFromPages(videoId, retryError, options);
+      }
     }
   }, options.force);
 }

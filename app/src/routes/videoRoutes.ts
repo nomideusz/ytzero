@@ -244,7 +244,7 @@ api.get("/videos/:id/info", async (c) => {
     // outside the completed-import cache so profile setting changes apply at once.
     const importKey = `${resolveYouTubeLanguage(uid).cacheKey}:${videoId}`;
     const related: { videos: RelatedVideo[] } = { videos: [] };
-    const info = await fetchVideoInfo(videoId, { userId: uid, related, language: panelLanguage(getUserSetting(uid, "language")) });
+    const info = await fetchVideoInfo(videoId, { userId: uid, pageDetails: true, related, language: panelLanguage(getUserSetting(uid, "language")) });
     if (childHidesLive(uid) && info.liveStatus !== "none") {
       return c.json({ error: "live streams are disabled for this profile" }, 403);
     }

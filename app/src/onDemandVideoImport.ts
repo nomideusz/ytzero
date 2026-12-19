@@ -42,7 +42,7 @@ async function importVideo(videoId: string, userId?: number): Promise<void> {
   if (await videoExists.get(videoId)) return;
   let info;
   try {
-    info = await fetchVideoInfo(videoId, { userId });
+    info = await fetchVideoInfo(videoId, { userId, pageDetails: true });
   } catch (error) {
     if (isPrivateVideoError(error)) throw new OnDemandVideoImportError("private video", 409);
     if (isDeletedVideoError(error)) throw new OnDemandVideoImportError("not found", 404);
