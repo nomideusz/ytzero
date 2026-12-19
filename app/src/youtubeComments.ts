@@ -1,5 +1,5 @@
 import { downloadCookiesConfigured, ytdlpCommand } from "./downloader";
-import { downloadCookieAttempts, isAnonymousAddressRefusal, recordDownloadAttempt } from "./downloadStrategy";
+import { isAnonymousAddressRefusal } from "./downloadStrategy";
 import { log } from "./logger";
 import { potArgsFor } from "./ytdlpPotProvider";
 import { MAX_WATCH_COMMENTS_LIMIT } from "../../shared/watchComments";
@@ -142,19 +142,64 @@ export function normalizeVideoComments(value: unknown): VideoComment[] {
   });
 }
 
-async function runYtdlp(userId: number, videoId: string, sort: VideoCommentSort, limit: number, useCookies: boolean): Promise<ExtractedVideoComments> {
-  const args = [
+const COMMENTS_DISABLED = /comments? (?:are |have been )?(?:turned off|disabled)|commenting (?:is|has been) (?:turned off|disabled)/i;
+
+/** Arguments for one comments extraction.
+ *
+ * The bot check guards the player, not the comments: they come from another
+ * endpoint that still answers an address the player refuses. yt-dlp gives up at
+ * the player unless told that missing formats are no reason to stop. */
+export function videoCommentsArgs(videoId: string, sort: VideoCommentSort, limit: number): string[] {
+  return [
     "--ignore-config",
     "--no-playlist",
     "--skip-download",
+    "--ignore-no-formats-error",
     "--write-comments",
     // Keep the payload bounded while allowing yt-dlp to follow reply chains at
     // every depth: total, parents, replies, replies/thread, depth.
     "--extractor-args", videoCommentsExtractorArgs(sort, limit),
-    ...potArgsFor(useCookies),
     "--print", "%(comments)j",
     `https://www.youtube.com/watch?v=${videoId}`,
   ];
+}
+
+/** Why the player gave no formats, now that yt-dlp only warns about it: the
+ * line before "No video formats found!". Null when the player answered. */
+function playerRefusal(stderr: string): string | null {
+  const lines = stderr.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const at = lines.findIndex((line) => /no video formats found/i.test(line));
+  if (at < 0) return null;
+  return at > 0 ? lines[at - 1] : lines[at];
+}
+
+/** Read a finished extraction. Comments that arrived count whatever the player
+ * said; an empty answer counts only when nothing explains it as a failure, so a
+ * private or removed video is not shown as one nobody commented on. */
+export function parseVideoCommentsOutput(stdout: string, stderr: string, limit: number): ExtractedVideoComments {
+  const serialized = stdout.trim();
+  let raw: unknown = null;
+  if (serialized && serialized !== "NA") {
+    try {
+      raw = JSON.parse(serialized);
+    } catch {
+      throw new VideoCommentsError("unavailable", "yt-dlp returned an invalid comments response");
+    }
+  }
+  if (Array.isArray(raw) && raw.length > 0) {
+    return { comments: normalizeVideoComments(raw), hasMore: raw.length >= limit && limit < MAX_WATCH_COMMENTS_LIMIT };
+  }
+  if (COMMENTS_DISABLED.test(stderr)) throw new VideoCommentsError("comments_disabled", safeErrorDetail(stderr));
+  const refusal = playerRefusal(stderr);
+  // A bot check says nothing about the comments: an empty list past it is a
+  // real one, unless the comments themselves could not be fetched either.
+  const listed = Array.isArray(raw) && !/http error|unable to download|incomplete data/i.test(stderr);
+  if (refusal && !(listed && isAnonymousAddressRefusal(refusal))) throw classifyVideoCommentsError(refusal);
+  return { comments: [], hasMore: false };
+}
+
+async function runYtdlp(userId: number, videoId: string, sort: VideoCommentSort, limit: number, useCookies: boolean): Promise<ExtractedVideoComments> {
+  const args = [...potArgsFor(useCookies), ...videoCommentsArgs(videoId, sort, limit)];
   let proc: ReturnType<typeof Bun.spawn>;
   try {
     proc = Bun.spawn(ytdlpCommand(userId, args, useCookies), { stdout: "pipe", stderr: "pipe" });
@@ -173,36 +218,21 @@ async function runYtdlp(userId: number, videoId: string, sort: VideoCommentSort,
       const detail = stderr.trim().split(/\r?\n/).filter(Boolean).at(-1) ?? `yt-dlp exited with code ${code}`;
       throw classifyVideoCommentsError(detail, timedOut);
     }
-    const serialized = stdout.trim();
-    if (!serialized || serialized === "NA" || serialized === "null") {
-      if (/comments? (?:are |have been )?(?:turned off|disabled)|commenting (?:is|has been) (?:turned off|disabled)/i.test(stderr)) {
-        throw classifyVideoCommentsError(stderr);
-      }
-      return { comments: [], hasMore: false };
-    }
-    let raw: unknown;
-    try {
-      raw = JSON.parse(serialized);
-    } catch {
-      throw new VideoCommentsError("unavailable", "yt-dlp returned an invalid comments response");
-    }
-    const hasMore = Array.isArray(raw) && raw.length >= limit && limit < MAX_WATCH_COMMENTS_LIMIT;
-    return { comments: normalizeVideoComments(raw), hasMore };
+    return parseVideoCommentsOutput(stdout, stderr, limit);
   } finally {
     clearTimeout(timer);
   }
 }
 
+/** Anonymous first, always: comments rarely need an account, and every request
+ * spared one keeps its session alive longer. The result stays out of the shared
+ * download preferences, because it says nothing about who may fetch media. */
 async function extractVideoComments(userId: number, videoId: string, sort: VideoCommentSort, limit: number): Promise<ExtractedVideoComments> {
   let lastError: unknown;
-  let anonymousRefused = false;
-  for (const useCookies of downloadCookieAttempts(downloadCookiesConfigured(userId), userId)) {
+  for (const useCookies of downloadCookiesConfigured(userId) ? [false, true] : [false]) {
     try {
-      const comments = await runYtdlp(userId, videoId, sort, limit, useCookies);
-      recordDownloadAttempt(userId, useCookies, true, anonymousRefused);
-      return comments;
+      return await runYtdlp(userId, videoId, sort, limit, useCookies);
     } catch (error) {
-      if (!useCookies) anonymousRefused ||= isAnonymousAddressRefusal(error instanceof VideoCommentsError ? error.detail : String(error));
       lastError = error;
     }
   }

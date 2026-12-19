@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { classifyVideoCommentsError, createVideoCommentsFetcher, normalizeVideoComments, validYouTubeVideoId, videoCommentsExtractorArgs } from "./youtubeComments";
+import { classifyVideoCommentsError, createVideoCommentsFetcher, normalizeVideoComments, parseVideoCommentsOutput, validYouTubeVideoId, videoCommentsArgs, videoCommentsExtractorArgs } from "./youtubeComments";
 import { ytdlpCommand } from "./downloadConfig";
 import { nextWatchCommentsLimit, normalizeWatchCommentsLimit } from "../../shared/watchComments";
 
@@ -98,6 +98,48 @@ describe("YouTube comments", () => {
     expect((await fetch("dQw4w9WgXcQ", "new", 100)).comments[0]?.id).toBe("new");
     expect((await fetch("dQw4w9WgXcQ", "top", 100)).cached).toBe(true);
     expect(calls).toEqual(["top:100", "top:200", "new:100"]);
+  });
+
+  describe("past a refused player", () => {
+    const botCheck = [
+      "WARNING: [youtube] No title found in player responses; falling back to title from initial data.",
+      "WARNING: [youtube] Sign in to confirm you\u2019re not a bot. Use --cookies for the authentication.",
+      "WARNING: No video formats found!",
+      "WARNING: Requested format is not available",
+    ].join("\n");
+    const code = (stdout: string, stderr: string) => {
+      try { parseVideoCommentsOutput(stdout, stderr, 100); } catch (error) { return (error as { code: string }).code; }
+      return null;
+    };
+
+    test("tells yt-dlp to go on without formats", () => {
+      expect(videoCommentsArgs("dQw4w9WgXcQ", "top", 100)).toContain("--ignore-no-formats-error");
+    });
+
+    test("keeps the comments that arrived despite the bot check", () => {
+      const result = parseVideoCommentsOutput(JSON.stringify([{ id: "c1", text: "Hello" }]), botCheck, 100);
+      expect(result.comments.map((comment) => comment.id)).toEqual(["c1"]);
+      expect(result.hasMore).toBe(false);
+    });
+
+    test("an empty list past the bot check is a video without comments", () => {
+      expect(parseVideoCommentsOutput("[]", botCheck, 100)).toEqual({ comments: [], hasMore: false });
+    });
+
+    test("no list, or a failed request for it, is still a refusal", () => {
+      expect(code("NA", botCheck)).toBe("rate_limited");
+      expect(code("[]", `${botCheck}\nWARNING: [youtube] Unable to download API page: HTTP Error 403: Forbidden`)).toBe("rate_limited");
+    });
+
+    test("an unavailable or private video is not one without comments", () => {
+      const refused = (reason: string) => `WARNING: [youtube] ${reason}\nWARNING: No video formats found!\nWARNING: Requested format is not available`;
+      expect(code("[]", refused("This video is unavailable"))).toBe("unavailable");
+      expect(code("[]", refused("Private video. Sign in if you've been granted access to this video"))).toBe("login_required");
+    });
+
+    test("reports comments that are turned off", () => {
+      expect(code("NA", "WARNING: [youtube] XqZsoesa55w: Youtube said: Comments are turned off.")).toBe("comments_disabled");
+    });
   });
 
   test("classifies friendly failure states while retaining safe details", () => {
