@@ -38,8 +38,6 @@
   height: calc(100dvh - var(--topbar-h) - var(--safe-top));
   overflow-y: auto;
   overflow-x: hidden;
-  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-              padding 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   scrollbar-color: transparent transparent;
   scrollbar-width: thin;
 }
@@ -50,26 +48,27 @@
 .sidebar:hover::-webkit-scrollbar-thumb,
 .sidebar:focus-within::-webkit-scrollbar-thumb { background: var(--surface-3); }
 .sidebar::-webkit-scrollbar-track { background: transparent; }
-body.sidebar-hidden .sidebar { width: 0; padding: 0; }
 .sidebar-backdrop { display: none; }
 
+/* Resize the desktop grid once. Animating the column retriggers its layout
+   and resize observers on every frame. */
+@media (width > 760px) {
+  body.sidebar-hidden .sidebar { display: none; }
+}
+
 @media (max-width: 760px) {
-  .sidebar,
-  body.sidebar-hidden .sidebar {
+  .sidebar {
     position: fixed;
-    top: calc(var(--topbar-h) + var(--safe-top));
     left: 0;
     z-index: 46;
     width: min(286px, calc(100vw - 42px));
-    height: calc(100dvh - var(--topbar-h) - var(--safe-top));
-    padding: 10px 10px calc(20px + var(--safe-bottom)) calc(10px + var(--safe-left));
     background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(18px);
     box-shadow: 14px 0 34px rgba(0, 0, 0, 0.42);
     opacity: 1;
     visibility: visible;
     transform: translateX(0);
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, visibility 0s;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, visibility 0s;
   }
   body.sidebar-hidden .sidebar {
     opacity: 0;
@@ -97,6 +96,13 @@ body.sidebar-hidden .sidebar { width: 0; padding: 0; }
     pointer-events: none;
     transition: opacity 140ms ease, visibility 0s linear 140ms;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar-backdrop,
+  body.sidebar-hidden .sidebar,
+  body.sidebar-hidden .sidebar-backdrop { transition: none; }
 }
 
 .logo-mark {

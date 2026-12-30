@@ -461,7 +461,7 @@ export default function FeedPage({
 
   // A profile that keeps watched videos in the feed sees the card stay in place, marked watched,
   // with the full progress bar the watched appearance setting already draws.
-  const handleFeedCardChanged = (videoId?: string, feedback?: CardFeedback) => {
+  const handleFeedCardChanged = useCallback((videoId?: string, feedback?: CardFeedback) => {
     if (videoId && feedback) {
       cardFeedbackRef.current.set(videoId, feedback);
       setQueued((current) => current.filter((video) => video.video_id !== videoId));
@@ -476,7 +476,7 @@ export default function FeedPage({
     }
     loadQueued();
     loadInProgress();
-  };
+  }, [keepWatchedInFeed, loadQueued, loadInProgress]);
 
   const handleInProgressChanged = (videoId?: string, feedback?: CardFeedback) => {
     if (!videoId) return;
