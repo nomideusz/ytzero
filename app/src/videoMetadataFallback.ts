@@ -1,3 +1,4 @@
+import { managedProfileId } from "./managedYouTubeCookies";
 import { database } from "./database";
 import { downloadCookiesConfigured, ytdlpCommand } from "./downloadConfig";
 import { log } from "./logger";
@@ -68,6 +69,8 @@ export function chooseMetadataCookieProfile(
   if (requestedUserId && profileIds.includes(requestedUserId) && cookiesConfigured(requestedUserId)) {
     return requestedUserId;
   }
+  // Never borrow a jar on instances with an externally managed account.
+  if (managedProfileId()) return null;
   return profileIds.find(cookiesConfigured) ?? null;
 }
 

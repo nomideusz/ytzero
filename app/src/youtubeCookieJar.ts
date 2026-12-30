@@ -1,3 +1,4 @@
+import { managedCookieGeneration, managedProfileId } from "./managedYouTubeCookies";
 import { chmodSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { downloadCookiesConfigured, downloadCookiesFile } from "./downloadConfig";
 import { log } from "./logger";
@@ -234,6 +235,7 @@ function effectiveCookieProfile(userId?: number): number | null {
  * again. The file is the only copy, so stay off it until the profile uploads a
  * jar again or YouTube recognizes the account once more. */
 function refreshProfileCookies(effectiveUserId: number, response: Response, requestUrl: string): number {
+  if (effectiveUserId === managedProfileId()) return 0;
   const setCookies = responseSetCookies(response);
   if (setCookies.length === 0) return 0;
   if (disownedProfiles.has(effectiveUserId)) {
@@ -279,6 +281,7 @@ export function detectYouTubeCookieRecognition(body: string): boolean | null {
 }
 
 function recordRecognition(effectiveUserId: number, body: string, now = Date.now()): void {
+  observeManagedCookie(effectiveUserId);
   const recognized = detectYouTubeCookieRecognition(body);
   if (recognized === null) return;
   const recognition: YouTubeCookieRecognition = recognized ? "recognized" : "unrecognized";
@@ -318,6 +321,16 @@ export async function readYouTubeResponseWithCookies(
   return readYouTubeResponse(response, failure, (body) => applyYouTubeResponseCookies(response, userId, requestUrl, body));
 }
 
+let previousGeneration: number | null = null;
+function observeManagedCookie(userId: number) {
+  if (userId !== managedProfileId()) return;
+  const generation = managedCookieGeneration(userId);
+  if (generation !== previousGeneration) {
+    invalidateYouTubeCookieHealth(userId);
+    previousGeneration = generation;
+  }
+}
+
 function healthResult(userId: number): YouTubeCookieHealth | null {
   const entry = recognitionByProfile.get(userId);
   return entry ? {
@@ -335,11 +348,13 @@ export function invalidateYouTubeCookieHealth(userId: number): void {
 
 /** What the last answer said, without asking again; null while nothing has answered. */
 export function knownYouTubeCookieRecognition(userId: number): boolean | null {
+  observeManagedCookie(userId);
   const recognition = recognitionByProfile.get(userId)?.recognition;
   return recognition === "recognized" ? true : recognition === "unrecognized" ? false : null;
 }
 
 export async function youtubeCookieHealth(userId: number, now = Date.now()): Promise<YouTubeCookieHealth> {
+  observeManagedCookie(userId);
   if (!downloadCookiesConfigured(userId)) {
     invalidateYouTubeCookieHealth(userId);
     return { configured: false, recognition: "unknown", checked_at: null };

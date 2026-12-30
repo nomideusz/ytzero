@@ -1,3 +1,4 @@
+import { managedProfileId } from "./managedYouTubeCookies";
 import { readFileSync } from "node:fs";
 import { downloadCookiesConfigured, downloadCookiesFile } from "./downloadConfig";
 import { db, getUserSetting } from "./db";
@@ -40,7 +41,9 @@ export interface ResolvedYouTubeLanguage {
 
 /** Resolve at request time so profile and setting changes never require a restart. */
 export function resolveYouTubeLanguage(userId?: number): ResolvedYouTubeLanguage {
-  const effectiveUserId = Number.isInteger(userId) && Number(userId) > 0 ? userId : primaryProfileId();
+  // An unattributed background request must not inherit a managed login.
+  const effectiveUserId = Number.isInteger(userId) && Number(userId) > 0
+    ? userId : managedProfileId() ? undefined : primaryProfileId();
   const environmentLanguage = validEnvironmentLanguage(process.env.YTZERO_YT_LANGUAGE);
   if (environmentLanguage) {
     const base = environmentLanguage.split("-")[0];

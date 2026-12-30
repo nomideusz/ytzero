@@ -6,6 +6,7 @@ import { database } from "../database";
 import { getUserSetting } from "../db";
 import { log } from "../logger";
 import { childLocalOnly, childStatus, isChildUser } from "../childTime";
+import { managedProfileId } from "../managedYouTubeCookies";
 import { DOWNLOADS_ADMIN_SETTING_KEYS, downloadCookiesConfigured, downloadSettings, profileDownloadsEnabled, removeDownloadCookies, saveDownloadCookies, setDownloadSettings, setProfileDownloadsEnabled, dlSettings } from "../downloadConfig";
 import { activeDownloadProgress, cancelAllPendingDownloads, downloadStats, downloadStatusSummary, enqueueDownload, ensureMobilePlayback, getDownload, getHlsPlaylist, getHlsResource, getHlsSegment, getDirectVideoResponse, hasHlsSession, invalidateAudioSources, invalidateDirectVideoSources, isSegmentName, listDownloads, listSubtitleFiles, liveStreamEnabled, prioritizeDownload, removeDownload, setDownloadPinned, srtToVtt, ytdlpJavascriptRuntimeStatus, ytdlpStatus, fetchSubtitleSidecars } from "../downloader";
 import { createDownloadRule, deleteDownloadRule, DownloadRuleValidationError, listDownloadRules, previewDownloadRule, updateDownloadRule, type DownloadRuleInput } from "../downloadRules";
@@ -180,6 +181,7 @@ api.get("/downloads/cookies", async (c) => {
 
 api.post("/downloads/cookies", async (c) => {
   const uid = currentUserId(c);
+  if (uid === managedProfileId()) return c.json({ error: "not allowed" }, 403);
   if (await isChildUser(uid)) return c.json({ error: "not allowed" }, 403);
   try {
     const form = await c.req.formData();
@@ -197,6 +199,7 @@ api.post("/downloads/cookies", async (c) => {
 
 api.delete("/downloads/cookies", async (c) => {
   const uid = currentUserId(c);
+  if (uid === managedProfileId()) return c.json({ error: "not allowed" }, 403);
   if (await isChildUser(uid)) return c.json({ error: "not allowed" }, 403);
   removeDownloadCookies(uid);
   invalidateYouTubeCookieHealth(uid);

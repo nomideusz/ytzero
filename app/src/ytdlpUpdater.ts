@@ -24,7 +24,7 @@ export const YTDLP_PROVISION_MARKER = process.env.YTDLP_PROVISION_MARKER;
 const YTDLP_MANAGED_PATH = process.env.YTDLP_MANAGED_PATH ?? "/data/bin/yt-dlp";
 
 export function ytdlpProvisionReconciliationPending(): boolean {
-  return YTDLP === YTDLP_MANAGED_PATH && Boolean(YTDLP_PROVISION_MARKER && existsSync(YTDLP_PROVISION_MARKER));
+  return (process.env.YTDLP_PATH ?? YTDLP) === YTDLP_MANAGED_PATH && Boolean(YTDLP_PROVISION_MARKER && existsSync(YTDLP_PROVISION_MARKER));
 }
 
 export function ytdlpUpdateChannel(): YtdlpUpdateChannel {

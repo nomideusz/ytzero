@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+"""Give each yt-dlp process its own unnamed writable copy of the managed jar."""
+import os
+import sys
+import time
+
+def main(args):
+    tool = os.environ.get("YTDLP_PATH", "/data/bin/yt-dlp")
+    directory = os.environ.get("YTZERO_MANAGED_COOKIE_DIR", "/run/yattee-bartube")
+    for pos, arg in enumerate(args[:-1]):
+        if arg != "--cookies" or os.path.dirname(args[pos+1]) != directory:
+            continue
+        with open(args[pos+1], "rb") as source:
+            if not -5 <= time.time() - os.fstat(source.fileno()).st_mtime < 180:
+                sys.exit("Managed YouTube session unavailable")
+            fd = os.memfd_create("yt-session", flags=0)
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "wb", closefd=False) as copy:
+                copy.write(source.read())
+            os.lseek(fd, 0, os.SEEK_SET)
+            args[pos+1] = "/proc/self/fd/" + str(fd)
+    os.execvp(tool, [tool, *args])
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except OSError:
+        sys.exit("Cannot start yt-dlp with configured session")

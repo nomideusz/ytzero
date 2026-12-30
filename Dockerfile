@@ -69,6 +69,7 @@ RUN echo "Applying Debian security updates (${SECURITY_UPDATES_STAMP})" && \
 # After the install, so python3 is there to run it, and after its own stage so
 # a fresh binary does not cost the install its cache.
 COPY --from=ytdlp /yt-dlp /usr/local/bin/yt-dlp
+COPY --chmod=755 deploy/yattee-cookies/yt-dlp-managed /usr/local/bin/yt-dlp-managed
 RUN yt-dlp --version
 COPY app/package.json app/bun.lock* ./
 RUN bun install --production --frozen-lockfile

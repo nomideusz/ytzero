@@ -908,6 +908,14 @@ keep-downloads retention override, and liked-file protection) and that profile's
 automation rules. These are portable configuration. Instance storage policy
 (including output paths/templates, administrator-selected sidecar files and the
 physical storage cap) remains administrator-owned operational configuration.
+The optional Yattee publisher binds a machine-local profile ID and portable UUID
+to a read-only runtime copy of its YouTube session. The host pin,
+`YTZERO_MANAGED_COOKIE_PROFILE`, optional `YTZERO_MANAGED_COOKIE_DIR`, and timer
+are machine configuration. Runtime copies and per-process file descriptors
+are transient secrets. None belongs to a portable backup or restore. Reconfirm
+ownership and provision the publisher separately after migrating an instance.
+There is no change to the portable format or to profile history records.
+
 Each profile's YouTube cookies are a separate machine-local secret. The jar may
 be rewritten in place by yt-dlp or when a direct YouTube response rotates its
 cookies; the cached recognition result is transient process state. Cookie files

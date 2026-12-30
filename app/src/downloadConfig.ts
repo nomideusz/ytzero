@@ -1,3 +1,4 @@
+import { managedCookieGeneration, managedCookiePath, managedProfileId } from "./managedYouTubeCookies";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { database } from "./database";
@@ -17,7 +18,7 @@ const DOWNLOAD_COOKIES_DIR = process.env.DOWNLOAD_COOKIES_DIR ?? resolve(dirname
 const LEGACY_DOWNLOAD_COOKIES_FILE = process.env.LEGACY_DOWNLOAD_COOKIES_FILE ?? resolve(import.meta.dir, "../../data/yt-dlp-cookies.txt");
 mkdirSync(DOWNLOAD_COOKIES_DIR, { recursive: true });
 const MAX_COOKIES_BYTES = 4 * 1024 * 1024;
-export const YTDLP = process.env.YTDLP_PATH ?? "yt-dlp";
+export const YTDLP = managedProfileId() ? "/usr/local/bin/yt-dlp-managed" : process.env.YTDLP_PATH ?? "yt-dlp";
 
 // Resolve once before any extractor command is built. GUI/dev-server PATHs can
 // find an obsolete ~/.deno/bin installation before a working package-manager
@@ -38,12 +39,14 @@ const ytdlpJavascriptRuntime = await selectDenoRuntime(
 
 export function downloadCookiesFile(userId: number) {
   if (!Number.isInteger(userId) || userId <= 0) throw new Error("invalid profile id");
+  if (userId === managedProfileId()) return managedCookiePath(userId);
   return join(DOWNLOAD_COOKIES_DIR, `${userId}.txt`);
 }
 
 /** Cookie jars are deliberately stored outside the settings database, one per
  * profile, so they are never returned by a settings API or portable backup. */
 export function downloadCookiesConfigured(userId: number) {
+  if (userId === managedProfileId()) return managedCookieGeneration(userId) !== null;
   return existsSync(downloadCookiesFile(userId));
 }
 
@@ -91,6 +94,7 @@ export function ytdlpAttemptArgs(args: string[], useCookies: boolean, cookieFile
 }
 
 export function saveDownloadCookies(userId: number, contents: string) {
+  if (userId === managedProfileId()) throw new Error("not allowed");
   if (!contents.trim()) throw new Error("cookies file is empty");
   if (new TextEncoder().encode(contents).byteLength > MAX_COOKIES_BYTES) {
     throw new Error("cookies file is too large");
@@ -107,6 +111,7 @@ export function saveDownloadCookies(userId: number, contents: string) {
 }
 
 export function removeDownloadCookies(userId: number) {
+  if (userId === managedProfileId()) throw new Error("not allowed");
   const path = downloadCookiesFile(userId);
   if (existsSync(path)) unlinkSync(path);
 }
@@ -119,6 +124,7 @@ export async function migrateLegacyDownloadCookies() {
   if (existsSync(LEGACY_DOWNLOAD_COOKIES_FILE)) {
     const users = await database.prepare("SELECT id FROM users").all() as { id: number }[];
     for (const user of users) {
+      if (user.id === managedProfileId()) continue;
       const destination = downloadCookiesFile(user.id);
       if (!existsSync(destination)) copyFileSync(LEGACY_DOWNLOAD_COOKIES_FILE, destination);
       try { chmodSync(destination, 0o600); } catch { /* unsupported on some hosts */ }
