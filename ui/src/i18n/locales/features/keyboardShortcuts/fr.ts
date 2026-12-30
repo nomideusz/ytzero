@@ -38,4 +38,5 @@ export const keyboardShortcutsFr: Record<keyof typeof keyboardShortcutsEn, strin
   shortcutClose: "Quitter le mode actuel",
   shortcutToggleMute: "Couper / rétablir le son",
   shortcutScreenshot: "Enregistrer une capture",
+  shortcutShowShortcuts: "Afficher les raccourcis clavier",
 };

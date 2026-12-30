@@ -42,7 +42,10 @@
   color: rgba(255, 255, 255, 0.9);
   pointer-events: none;
   z-index: 1;
+  /* Short waits, such as a seek within the buffer, pass without a flash. */
+  animation: lp-spinner-in 0.15s ease 0.25s both;
 }
+@keyframes lp-spinner-in { from { opacity: 0; } }
 .lp-big-play {
   position: absolute;
   top: 50%;
@@ -274,7 +277,11 @@
   transition: transform 0.12s ease;
   pointer-events: none;
 }
-.lp-bar:hover .lp-bar-knob { transform: translate(-50%, -50%) scale(1); }
+.lp-bar:hover .lp-bar-knob,
+.lp-bar:focus-visible .lp-bar-knob { transform: translate(-50%, -50%) scale(1); }
+.lp-bar:focus-visible,
+.lp-btn:focus-visible,
+.lp-time:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius); }
 .lp-bar-tooltip {
   position: absolute;
   bottom: 22px;
@@ -321,9 +328,13 @@
 .lp-btn.active { opacity: 1; background: rgba(255, 255, 255, 0.2); }
 .lp-time {
   font-size: 12.5px;
+  height: 34px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
   color: rgba(255, 255, 255, 0.95);
-  margin-left: 8px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .lp-quality {
   margin-left: 8px;
@@ -341,5 +352,6 @@
 @media (max-width: 480px) {
   .lp-buttons { gap: 1px; }
   .lp-btn { width: 34px; }
-  .lp-time { display: none; }
+  /* The button row is full on a phone: the time sits above the timeline instead. */
+  .lp-time { position: absolute; left: 4px; top: 0; height: 26px; }
 }

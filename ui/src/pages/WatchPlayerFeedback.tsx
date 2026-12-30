@@ -8,6 +8,7 @@ export default function WatchPlayerFeedback({
   feedback,
   keyboardSeekSeconds,
 }: {
+  /** `seconds` is the seek distance, the playback rate or the volume in percent, by kind. */
   feedback: { kind: WatchShortcutKind; id: number; seconds?: number; category?: string } | null;
   keyboardSeekSeconds: number;
 }) {
@@ -28,6 +29,7 @@ export default function WatchPlayerFeedback({
   const label = feedback.kind === "back" ? `−${feedback.seconds ?? keyboardSeekSeconds} s`
     : feedback.kind === "forward" ? `+${feedback.seconds ?? keyboardSeekSeconds} s`
       : feedback.kind === "speed" ? `${feedback.seconds ?? 2}×`
+        : (feedback.kind === "volumeUp" || feedback.kind === "volumeDown") && feedback.seconds != null ? `${feedback.seconds}%`
         : feedback.kind === "mute" ? t("playerMute")
           : feedback.kind === "unmute" ? t("playerUnmute")
             : feedback.kind === "captionsOn" ? t("captionsOn")

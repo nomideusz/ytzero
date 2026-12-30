@@ -203,6 +203,7 @@ export function useWatchPageController(audioModeRequested: boolean = false) {
   const [sbSegments, setSbSegments] = useState<SponsorSegment[]>([]);
   const [appUrl, setAppUrl] = useState("");
   const [sbPaused, setSbPaused] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [disabledSegs, setDisabledSegs] = useState<Set<string>>(new Set());
   const [chapters, setChapters] = useState<VideoChapter[]>([]);
   const [videoPlaylists, setVideoPlaylists] = useState<VideoChannelPlaylist[]>([]);
@@ -1408,6 +1409,7 @@ export function useWatchPageController(audioModeRequested: boolean = false) {
       if (matches("toggleTheater", e)) { e.preventDefault(); if (!e.repeat) setCinemaMode((v) => !v); }
       else if (matches("previousVideo", e)) { e.preventDefault(); if (!e.repeat && canPlayPreviousVideo) playPreviousVideo(); }
       else if (matches("nextVideo", e)) { e.preventDefault(); if (!e.repeat && canPlayNextVideo) playNextVideo(); }
+      else if (matches("showShortcuts", e)) { e.preventDefault(); if (!e.repeat) setShortcutsOpen((open) => !open); }
       else if (matches("close", e)) { if (closeWatchMode() || !remoteNavigationOn()) e.preventDefault(); }
       else if (matches("toggleFullscreen", e) && playerKind !== "local" && playerKind !== "stream") {
         e.preventDefault();
@@ -1823,6 +1825,8 @@ export function useWatchPageController(audioModeRequested: boolean = false) {
     setNewPlaylistIcon,
     setNewPlaylistName,
     setSbPaused,
+    setShortcutsOpen,
+    shortcutsOpen,
     setScheduleOpen,
     setShareOpen,
     setShareWithTimestamp,

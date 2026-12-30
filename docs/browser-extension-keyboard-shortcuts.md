@@ -85,7 +85,8 @@ in every `ytzero:enhance:context` event:
       "togglePictureInPicture": "KeyI",
       "close": "Escape",
       "toggleMute": "KeyM",
-      "screenshot": "KeyS"
+      "screenshot": "KeyS",
+      "showShortcuts": "Shift+Slash"
     }
   }
 }
@@ -156,6 +157,7 @@ a `shortcut` player event. Never emit the configured chord as the action.
 | `screenshot` | Run the existing privileged raw-frame capture flow | Saved/error feedback |
 | `previousVideo`, `nextVideo` | **Do not navigate in the iframe**; emit request | Parent navigates playlist/queue when allowed |
 | `toggleTheater` | **Do not alter iframe layout**; emit request | Parent toggles theater mode |
+| `showShortcuts` | Not handled by the extension; ignore it | Parent opens the shortcut overview when focus is outside the iframe |
 | `close` | **Do not close the iframe**; emit request | Parent closes dialog/fullscreen/PiP/theater in priority order |
 
 When the top document owns a configured player shortcut because focus is

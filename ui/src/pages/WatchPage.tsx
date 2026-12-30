@@ -18,6 +18,7 @@ import {
   EllipsisVertical,
   ExternalLink,
   Gauge,
+  Keyboard,
   HardDrive,
   LoaderCircle,
   MonitorPlay,
@@ -73,6 +74,7 @@ import WatchPlayerFeedback from "./WatchPlayerFeedback";
 import { useProfileAudioMode } from "../audioModePreference";
 import { useAppliedVideoCardActionConfig } from "../videoCardActionConfig";
 const TranscriptDialog = lazy(() => import("../components/TranscriptDialog"));
+const KeyboardShortcutsDialog = lazy(() => import("../components/KeyboardShortcutsDialog"));
 const AudioModePlayer = lazy(() => import("../components/AudioModePlayer"));
 
 /**
@@ -221,6 +223,8 @@ export default function WatchPage() {
     setNewPlaylistIcon,
     setNewPlaylistName,
     setSbPaused,
+    setShortcutsOpen,
+    shortcutsOpen,
     setScheduleOpen,
     setShareOpen,
     setShareWithTimestamp,
@@ -293,7 +297,7 @@ export default function WatchPage() {
           <div className="watch-player-shell">
             <WatchPlayerModeToggle
               active={audioActive}
-              available={audioModeAvailable}
+              available={audioModeAvailable && !upNextVideo}
               audioLabel={t("playerAudioMode")}
               videoLabel={t("playerAudioModeExit")}
               onToggle={(active) => { capturePlaybackPosition(); setAudioMode(active); }}
@@ -370,6 +374,8 @@ export default function WatchPage() {
                   title={video.title}
                   channelTitle={video.channel_title}
                   artworkUrl={videoThumbnail(video.thumbnail)}
+                  chapters={chapters}
+                  sbSegments={sbSegments}
                   cinemaMode={cinemaMode}
                   onToggleCinema={() => setCinemaMode((mode) => !mode)}
                   onEnded={watchTogetherTransportLocked ? undefined : handleEnded}
@@ -798,6 +804,9 @@ export default function WatchPage() {
                           currentPlaybackSeconds={currentPlaybackSeconds}
                           trigger={<button className="more-item-always"><Bookmark /> {t("bookmarkAction")}</button>}
                         />
+                        <button className="more-item-keyboard" onClick={() => { setShortcutsOpen(true); setMoreOpen(false); }}>
+                          <Keyboard /> {t("keyboardShortcuts")}
+                        </button>
                       </div>
                       {downloadsEnabled && !isChildProfile && video.local_source !== 1 && video.is_private !== 1 && video.live_status !== "live" && video.live_status !== "upcoming" && downloadStatus !== "done" && downloadStatus !== "queued" && downloadStatus !== "downloading" && (
                         <div className="more-menu-section">
@@ -899,6 +908,7 @@ export default function WatchPage() {
           languages={[...new Set([captionsDefaultLang, ...downloadSubtitleLanguages])]}
           onClose={() => setTranscriptOpen(false)}
         /></Suspense>}
+        {shortcutsOpen && <Suspense fallback={null}><KeyboardShortcutsDialog keyboardShortcuts={settings?.keyboard_shortcuts} onClose={() => setShortcutsOpen(false)} /></Suspense>}
         {video && <div className={`watch-download-feedback-region${downloadFeedbackVisible ? " is-open" : ""}`} aria-hidden={!downloadFeedbackVisible}>
           <div className="watch-download-feedback-region-inner">
             <div className={`watch-download-feedback watch-download-feedback--${downloadFeedbackKind}`} role={downloadFeedbackVisible ? "status" : undefined} aria-live={downloadFeedbackVisible ? "polite" : undefined}>

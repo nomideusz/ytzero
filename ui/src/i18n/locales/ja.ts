@@ -230,6 +230,7 @@ export const ja: Locale = {
     "shortcutClose": "現在のモードを閉じる",
     "shortcutToggleMute": "ミュート / ミュート",
     "shortcutScreenshot": "スクリーンショットを保存",
+    "shortcutShowShortcuts": "キーボードショートカットを表示",
     "insightsEyebrow": "インサイトを見る",
     "insightsTitle": "パルス",
     "insightsView": "アクセス",

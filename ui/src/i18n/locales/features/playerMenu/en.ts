@@ -14,4 +14,6 @@ export const playerMenuEn = {
   playerSleepEndOfVideo: "End of video",
   playerStableVolume: "Stable volume",
   playerVoiceBoost: "Voice boost",
+  playerTimeline: "Video position",
+  playerShowRemaining: "Show remaining time",
 };

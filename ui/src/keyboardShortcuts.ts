@@ -16,6 +16,7 @@ export const SHORTCUT_ACTIONS = [
   ["toggleFullscreen", "general", "player", "KeyF"], ["toggleTheater", "general", "player", "KeyT"],
   ["togglePictureInPicture", "general", "player", "KeyI"], ["close", "general", "player", "Escape"],
   ["toggleMute", "general", "player", "KeyM"], ["screenshot", "general", "player", "KeyS"],
+  ["showShortcuts", "general", "player", "Shift+Slash"],
 ] as const satisfies readonly (readonly [string, ShortcutCategory, ShortcutContext, string])[];
 
 export type ShortcutAction = typeof SHORTCUT_ACTIONS[number][0];
@@ -110,6 +111,6 @@ export function shortcutConflicts(bindings: ShortcutBindings): Map<ShortcutActio
 
 export function formatShortcutChord(chord: string | null, mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)): string {
   if (!chord) return "—";
-  const labels: Record<string, string> = { Ctrl: mac ? "⌃" : "Ctrl", Alt: mac ? "⌥" : "Alt", Shift: mac ? "⇧" : "Shift", Meta: mac ? "⌘" : "Meta", Space: "Space", Escape: "Esc", ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Comma: ",", Period: ".", Equal: "+", Minus: "−", BracketLeft: "[", BracketRight: "]", "Digit0-9": "0–9" };
+  const labels: Record<string, string> = { Ctrl: mac ? "⌃" : "Ctrl", Alt: mac ? "⌥" : "Alt", Shift: mac ? "⇧" : "Shift", Meta: mac ? "⌘" : "Meta", Space: "Space", Escape: "Esc", ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Comma: ",", Period: ".", Slash: "/", Equal: "+", Minus: "−", BracketLeft: "[", BracketRight: "]", "Digit0-9": "0–9" };
   return chord.split("+").map((part) => labels[part] ?? part.replace(/^Key/, "").replace(/^Digit/, "").replace(/^Numpad/, "Num ")).join(mac ? " " : " + ");
 }

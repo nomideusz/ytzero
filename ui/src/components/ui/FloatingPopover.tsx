@@ -1,15 +1,16 @@
 import { cloneElement, createElement, isValidElement, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./utils";
+import { fullscreenHost } from "./fullscreenHost";
 import { remoteNavigationOn } from "../../remoteNavigationMode";
 import { isInPopoverBranch, PopoverBranchContext } from "./PopoverTree";
 import { chooseVerticalPopoverPlacement, type VerticalPopoverPlacement } from "./popoverPlacement";
 import "./FloatingPopover.css";
 
-/** A fullscreen element hides everything outside it, so the surface joins it when it holds the trigger; a media element or iframe cannot show children. */
+/** The surface joins the fullscreen element only when that holds its trigger. */
 function popoverHost(trigger: Node | null): HTMLElement {
-  const fullscreen = document.fullscreenElement;
-  return fullscreen instanceof HTMLElement && !(fullscreen instanceof HTMLMediaElement) && !(fullscreen instanceof HTMLIFrameElement) && fullscreen.contains(trigger) ? fullscreen : document.body;
+  const host = fullscreenHost();
+  return host.contains(trigger) ? host : document.body;
 }
 
 export function FloatingPopover({ trigger, children, open, onOpenChange, align = "start", className, triggerClassName, gap = 8, toggleOnTriggerClick = true, preferTop = false }: { trigger: ReactElement; children: ReactNode; open: boolean; onOpenChange: (open: boolean) => void; align?: "start" | "center" | "end"; className?: string; triggerClassName?: string; gap?: number; /** Inputs can control visibility from their value without clicks toggling the surface. */ toggleOnTriggerClick?: boolean; /** Open above the trigger whenever it fits, like a player control bar's menus. */ preferTop?: boolean }) {

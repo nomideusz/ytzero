@@ -38,4 +38,5 @@ export const keyboardShortcutsPl: Record<keyof typeof keyboardShortcutsEn, strin
   shortcutClose: "Zamknij bieżący tryb",
   shortcutToggleMute: "Wycisz / włącz dźwięk",
   shortcutScreenshot: "Zapisz zrzut klatki",
+  shortcutShowShortcuts: "Pokaż skróty klawiszowe",
 };

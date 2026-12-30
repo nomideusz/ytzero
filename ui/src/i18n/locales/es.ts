@@ -233,6 +233,7 @@ export const es: Locale = {
     shortcutClose: "Cerrar modo actual",
     shortcutToggleMute: "Silenciar / activar sonido",
     shortcutScreenshot: "Guardar captura de pantalla",
+    shortcutShowShortcuts: "Mostrar los atajos de teclado",
 
     insightsEyebrow: "Estadísticas de visualización",
     insightsTitle: "Pulso",

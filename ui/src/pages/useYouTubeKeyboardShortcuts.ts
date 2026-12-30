@@ -229,7 +229,7 @@ export function useYouTubeKeyboardShortcuts({
           player.setVolume?.(next);
           if (next > 0) player.unMute?.();
         });
-        showFeedback(up ? "volumeUp" : "volumeDown");
+        showFeedback(up ? "volumeUp" : "volumeDown", Math.round(next));
         return;
       }
 

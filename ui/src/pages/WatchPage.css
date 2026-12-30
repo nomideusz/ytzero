@@ -368,6 +368,8 @@
 }
 .watch-more-menu .more-item-medium,
 .watch-more-menu .more-item-wide { display: none; }
+/* Keyboard shortcuts say nothing to a phone or tablet. */
+@media (hover: none) and (pointer: coarse) { .watch-more-menu .more-item-keyboard { display: none; } }
 .watch-channel .name {
   display: block;
   overflow: hidden;
@@ -485,7 +487,6 @@
   font-weight: 700;
   letter-spacing: .04em;
   padding: 0 0 8px;
-  text-transform: uppercase;
 }
 .watch-share-destinations.ui-menu { min-width: 0; margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
 .watch-share-social.ui-menu__item { padding: 8px 6px; }
@@ -593,8 +594,6 @@ body.cinema .content:has(.watch-layout.theater) {
   display: block;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   color: var(--text-3);
   padding: 12px 16px 8px;
 }
@@ -1034,7 +1033,7 @@ body.cinema .watch-layout.theater .watch-actions .ui-button--secondary:not(.ui-p
 .watch-more-menu .more-menu-back { background: transparent; border: 0; border-radius: var(--radius); color: var(--text); display: grid; flex-shrink: 0; height: 26px; padding: 0; place-items: center; width: 26px; }
 .watch-more-menu .more-menu-back:hover { background: var(--surface-3); }
 .watch-more-menu .more-menu-back svg { color: var(--text-2); height: 16px; width: 16px; }
-.watch-more-menu .more-menu-section-label { color: var(--text-3); font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 3px 10px 5px; text-transform: uppercase; }
+.watch-more-menu .more-menu-section-label { color: var(--text-3); font-size: 11px; font-weight: 600; padding: 3px 10px 5px; }
 .watch-more-menu .ui-menu__status { margin-left: auto; }
 .watch-more-menu--watchlater .schedule-picker__group { margin-inline: 2px; }
 

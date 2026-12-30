@@ -16,4 +16,6 @@ export const playerMenuPtBr: Record<keyof typeof playerMenuEn, string> = {
   playerSleepEndOfVideo: "Fim do vídeo",
   playerStableVolume: "Volume estável",
   playerVoiceBoost: "Realce de voz",
+  playerTimeline: "Posição do vídeo",
+  playerShowRemaining: "Mostrar o tempo restante",
 };

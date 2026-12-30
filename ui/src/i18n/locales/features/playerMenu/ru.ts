@@ -16,4 +16,6 @@ export const playerMenuRu: Record<keyof typeof playerMenuEn, string> = {
   playerSleepEndOfVideo: "Конец видео",
   playerStableVolume: "Стабильная громкость",
   playerVoiceBoost: "Усиление голоса",
+  playerTimeline: "Позиция в видео",
+  playerShowRemaining: "Показывать оставшееся время",
 };

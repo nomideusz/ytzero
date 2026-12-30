@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { IconButton } from "./Button";
 import { cx } from "./utils";
+import { useFullscreenHost } from "./fullscreenHost";
 import "./Dialog.css";
 const SHORTCUT_CLOSE_EVENT = "ytzero:shortcut-close";
 
@@ -11,6 +12,7 @@ const FOCUSABLE = "button:not([disabled]), [href], input:not([disabled]), select
 export function Dialog({ open, onOpenChange, title, children, footer, closeLabel, className, descriptionId, dismissible = true, busy = false }: { open: boolean; onOpenChange: (open: boolean) => void; title: ReactNode; children: ReactNode; footer?: ReactNode; closeLabel: string; className?: string; descriptionId?: string; dismissible?: boolean; busy?: boolean }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
+  const host = useFullscreenHost();
   const onOpenChangeRef = useRef(onOpenChange);
   const dismissibleRef = useRef(dismissible);
   onOpenChangeRef.current = onOpenChange;
@@ -22,7 +24,9 @@ export function Dialog({ open, onOpenChange, title, children, footer, closeLabel
     const focusable = () => dialog ? [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => element.tabIndex >= 0) : [];
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     (focusable()[0] ?? dialog)?.focus();
-    const appRoot = document.getElementById("root");
+    // In fullscreen the dialog lives inside the app root, which must then stay usable.
+    const root = document.getElementById("root");
+    const appRoot = root?.contains(dialog) ? null : root;
     const rootWasInert = appRoot?.hasAttribute("inert") ?? false;
     const previousAriaHidden = appRoot?.getAttribute("aria-hidden") ?? null;
     appRoot?.setAttribute("inert", "");
@@ -60,8 +64,8 @@ export function Dialog({ open, onOpenChange, title, children, footer, closeLabel
       }
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
     };
-  }, [open]);
+  }, [open, host]);
 
   if (!open) return null;
-  return createPortal(<div className="ui-dialog-backdrop" onMouseDown={() => { if (dismissible) onOpenChange(false); }}><section ref={dialogRef} className={cx("ui-dialog", className)} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descriptionId} aria-busy={busy} tabIndex={-1} onMouseDown={(event) => event.stopPropagation()}><header className="ui-dialog__header"><h2 id={titleId}>{title}</h2><IconButton variant="ghost" size="sm" label={closeLabel} icon={<X />} disabled={!dismissible} onClick={() => onOpenChange(false)} /></header><div className="ui-dialog__body">{children}</div>{footer && <footer className="ui-dialog__footer">{footer}</footer>}</section></div>, document.body);
+  return createPortal(<div className="ui-dialog-backdrop" onMouseDown={() => { if (dismissible) onOpenChange(false); }}><section ref={dialogRef} className={cx("ui-dialog", className)} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descriptionId} aria-busy={busy} tabIndex={-1} onMouseDown={(event) => event.stopPropagation()}><header className="ui-dialog__header"><h2 id={titleId}>{title}</h2><IconButton variant="ghost" size="sm" label={closeLabel} icon={<X />} disabled={!dismissible} onClick={() => onOpenChange(false)} /></header><div className="ui-dialog__body">{children}</div>{footer && <footer className="ui-dialog__footer">{footer}</footer>}</section></div>, host);
 }

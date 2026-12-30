@@ -53,7 +53,7 @@ export default function UpNextOverlay({ video, autoplayEnabled, loadingNext, onT
       <div className="up-next-panel">
         <div className="up-next-eyebrow">{t("upNextLabel")}</div>
         <div key={video.video_id} className="up-next-content">
-          <div className="up-next-thumb" onClick={onPlayNow} role="button" tabIndex={0}>
+          <button type="button" className="up-next-thumb" onClick={onPlayNow} aria-label={`${t("upNextPlayNow")}: ${video.title}`}>
             <img src={videoThumbnail(video.thumbnail)} alt="" onError={handleVideoThumbnailError} />
             <div className="up-next-play"><Play size={30} fill="currentColor" /></div>
             {autoplayEnabled && (
@@ -65,7 +65,7 @@ export default function UpNextOverlay({ video, autoplayEnabled, loadingNext, onT
                 />
               </svg>
             )}
-          </div>
+          </button>
           <div className="up-next-title">{video.title}</div>
           <div className="up-next-channel">{video.channel_title}</div>
         </div>

@@ -818,7 +818,8 @@ contains no token, digest, signing key or label.
   unchanged. The chosen quality and audio track and the sleep timer are
   transient per-page state and are never stored. A mute that the browser forced
   to allow autoplay is not stored either: only the viewer's own mute is kept in
-  `localPlayerMuted`.
+  `localPlayerMuted`. Beside them, `ytzero.player.remainingTime` (`1` = the
+  player's clock counts down, `0` or absent = it counts up) follows the same rules.
 
 - Whether the live chat beside a stream is folded away (`ytzero.watch.liveChatCollapsed`
   in browser `localStorage`: `1` = folded, `0` or absent = shown) is a machine-bound

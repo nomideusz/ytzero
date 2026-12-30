@@ -16,4 +16,6 @@ export const playerMenuJa: Record<keyof typeof playerMenuEn, string> = {
   playerSleepEndOfVideo: "動画の終了時",
   playerStableVolume: "音量の安定化",
   playerVoiceBoost: "音声強調",
+  playerTimeline: "動画の再生位置",
+  playerShowRemaining: "残り時間を表示",
 };

@@ -17,6 +17,8 @@ interface SubtitlePickerProps {
   onRefresh?: () => void;
   onSelect: (language: string | null) => void;
   onToggle: () => void;
+  /** Lets the player keep its controls on screen while the menu is open. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 export default function SubtitlePicker({
@@ -32,6 +34,7 @@ export default function SubtitlePicker({
   onRefresh,
   onSelect,
   onToggle,
+  onOpenChange,
 }: SubtitlePickerProps) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -44,12 +47,16 @@ export default function SubtitlePicker({
     .filter((language): language is AvailableSubtitle => Boolean(language));
   const preferredSet = new Set(preferred.map((language) => language.lang));
   const remaining = available.filter((subtitle) => !preferredSet.has(subtitle.lang));
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    onOpenChange?.(next);
+  };
   const select = (language: string) => {
-    setOpen(false);
+    changeOpen(false);
     onSelect(language);
   };
   const toggle = () => {
-    setOpen(false);
+    changeOpen(false);
     onToggle();
   };
 
@@ -65,8 +72,9 @@ export default function SubtitlePicker({
     <div className="lp-sub-menu-wrap">
       <FloatingPopover
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={changeOpen}
         align="end"
+        preferTop
         className="lp-sub-menu"
         trigger={
           <button

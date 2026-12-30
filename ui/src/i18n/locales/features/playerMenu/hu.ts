@@ -16,4 +16,6 @@ export const playerMenuHu: Record<keyof typeof playerMenuEn, string> = {
   playerSleepEndOfVideo: "A videó végén",
   playerStableVolume: "Állandó hangerő",
   playerVoiceBoost: "Hangerősítés",
+  playerTimeline: "Pozíció a videóban",
+  playerShowRemaining: "Hátralévő idő megjelenítése",
 };

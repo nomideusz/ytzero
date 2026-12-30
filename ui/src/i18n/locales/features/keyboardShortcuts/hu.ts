@@ -38,4 +38,5 @@ export const keyboardShortcutsHu: Record<keyof typeof keyboardShortcutsEn, strin
   shortcutClose: "Aktuális mód bezárása",
   shortcutToggleMute: "Némítás be-/kikapcsolása",
   shortcutScreenshot: "Képernyőkép mentése",
+  shortcutShowShortcuts: "Billentyűparancsok megjelenítése",
 };

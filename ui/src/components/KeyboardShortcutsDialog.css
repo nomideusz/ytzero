@@ -1,0 +1,9 @@
+.shortcuts-dialog { width: 760px; }
+.shortcuts-dialog .ui-dialog__body { columns: 2; column-gap: 32px; }
+.shortcuts-dialog__group + .shortcuts-dialog__group { margin-top: 20px; }
+.shortcuts-dialog__group h3 { break-after: avoid; color: var(--text-2); font-size: 13px; font-weight: 500; margin: 0 0 6px; }
+.shortcuts-dialog__group dl { margin: 0; }
+.shortcuts-dialog__group dl > div { align-items: center; break-inside: avoid; display: flex; font-size: 13px; gap: 16px; justify-content: space-between; min-height: 30px; }
+.shortcuts-dialog__group dd { flex: 0 0 auto; margin: 0; }
+.shortcuts-dialog__group kbd { background: var(--surface-3); border-radius: var(--radius); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; padding: 3px 8px; }
+@media (max-width: 640px) { .shortcuts-dialog .ui-dialog__body { columns: 1; } }

@@ -13,6 +13,7 @@ import { useAudioMediaSource } from "./useAudioMediaSource";
 import { useAudioStallRecovery } from "./useAudioStallRecovery";
 import "./LocalPlayer.css";
 import "./PlayerVolume.css";
+import TimelineTooltip from "./TimelineTooltip";
 import "./AudioModePlayer.css";
 
 const VOLUME_KEY = "localPlayerVolume";
@@ -653,7 +654,7 @@ const AudioModePlayer = forwardRef<WatchPlayerHandle, {
                     <div className="lp-bar-played" style={{ width: `${progress * 100}%` }} />
                   </div>
                   <div className="lp-bar-knob" style={{ left: `${progress * 100}%` }} />
-                  {hoverTime !== null && <div className="lp-bar-tooltip" style={{ left: `${(hoverX ?? 0) * 100}%` }}>{fmtTime(hoverTime)}</div>}
+                  {hoverTime !== null && <TimelineTooltip fraction={hoverX ?? 0}>{fmtTime(hoverTime)}</TimelineTooltip>}
                 </div>
                 <div className="audio-mode-times">
                   <span>{fmtTime(currentTime)}</span>

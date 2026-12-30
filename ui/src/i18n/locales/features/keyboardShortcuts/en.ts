@@ -36,4 +36,5 @@ export const keyboardShortcutsEn = {
   shortcutClose: "Close current mode",
   shortcutToggleMute: "Mute / unmute",
   shortcutScreenshot: "Save screenshot",
+  shortcutShowShortcuts: "Show keyboard shortcuts",
 };

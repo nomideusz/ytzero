@@ -38,4 +38,5 @@ export const keyboardShortcutsDe: Record<keyof typeof keyboardShortcutsEn, strin
   shortcutClose: "Aktuellen Modus schließen",
   shortcutToggleMute: "Stummschalten",
   shortcutScreenshot: "Bildschirmfoto speichern",
+  shortcutShowShortcuts: "Tastenkürzel anzeigen",
 };
