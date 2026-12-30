@@ -48,10 +48,14 @@ migration is running, follow and unfollow answer `503` with `Retry-After`.
 | Account | Feed, subscriptions (follow/unfollow) and your playlists. |
 
 Playback is a single muxed MP4 per video, relayed from YouTube through your server (or served from your downloads when
-the video is downloaded): typically 360p, up to 720p when YouTube offers it as one file. A download is only handed to an
+the video is downloaded): typically 360p, up to 720p. When YouTube only offers separate tracks, the cache combines H.264 video and AAC audio before playback starts. A download is only handed to an
 app as H.264/AAC: one in another codec (AV1/VP9 with Opus) is converted first, the same converted copy the web
 interface uses on iPhone and iPad, and the video is relayed from YouTube until that copy is ready. Live streams, members-only,
-private and unavailable videos are not offered. Separate high-resolution tracks, DASH and HLS are not implemented.
+private and unavailable videos are not offered. DASH and HLS are not implemented for YouTube.
+
+Separate 1080p and 720p video tracks (H.264) and an audio track (AAC) are offered too, for apps that pair them. They
+play while they are still being fetched, so a long video starts within seconds; a merged 720p file has to arrive whole
+first. An app that only plays muxed files starts soonest at 360p.
 
 Stream and subtitle URLs are **signed and expire after three hours**. A signature names the profile, the video, the
 kind of resource and the expiry, so a link cannot be edited into one for another video and needs no credentials, which

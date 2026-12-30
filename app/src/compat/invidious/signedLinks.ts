@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { compatSigningSecret } from "./policy";
+import type { MediaKind } from "./mediaCache";
 
 /**
  * Links a media player follows without any credentials.
@@ -36,19 +37,21 @@ export function linkValid(
   return timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(signature, "hex"));
 }
 
-/** What a media link is signed for: the plain relay, or one named quality of the disk cache. */
-export function mediaResource(height?: number | null): string {
+/** What a media link is signed for: the plain relay, one named quality of the disk cache, or one separate track. */
+export function mediaResource(height?: number | null, kind: MediaKind = "muxed"): string {
+  if (kind !== "muxed") return `media:${kind}:${height ?? ""}`;
   return height ? `media:${height}` : "media";
 }
 
 /**
  * `height` names one muxed quality of the disk cache; without it the link is the
- * relay's. It is signed with the rest, so a link cannot be edited into another quality.
+ * relay's. `kind` names a track that carries only picture or only sound. Both are
+ * signed with the rest, so a link cannot be edited into another quality or track.
  */
-export async function signedMediaUrl(origin: string, userId: number, videoId: string, now = Date.now(), height?: number): Promise<string> {
+export async function signedMediaUrl(origin: string, userId: number, videoId: string, now = Date.now(), height?: number, kind: MediaKind = "muxed"): Promise<string> {
   const expires = Math.floor(now / 1000) + LINK_TTL_SECONDS;
-  const signature = linkSignature(await compatSigningSecret(), mediaResource(height), userId, videoId, expires);
-  return `${origin}/api/v1/media/${encodeURIComponent(videoId)}?u=${userId}${height ? `&height=${height}` : ""}&expires=${expires}&signature=${signature}`;
+  const signature = linkSignature(await compatSigningSecret(), mediaResource(height, kind), userId, videoId, expires);
+  return `${origin}/api/v1/media/${encodeURIComponent(videoId)}?u=${userId}${kind === "muxed" ? "" : `&kind=${kind}`}${height ? `&height=${height}` : ""}&expires=${expires}&signature=${signature}`;
 }
 
 /** Relative on purpose: Yattee prefixes caption paths with `/companion` and resolves them against the instance. */

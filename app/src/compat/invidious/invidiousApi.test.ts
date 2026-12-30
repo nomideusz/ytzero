@@ -31,8 +31,6 @@ if (process.env[ISOLATION_FLAG] !== "1") {
   // The progressive source is YouTube itself; its bounded range answers are simulated over a known 10-byte file.
   const upstream = new TextEncoder().encode("ABCDEFGHIJ");
   const upstreamCalls: string[] = [];
-  // YouTube answering 403 to the address the relay resolved, which is what the disk cache is for.
-  let relayRefused = false;
   const realDownloader = await import("../../downloader");
   // What the conversion for Apple players answers for a kept file; a test swaps it to model a file that is not H.264/AAC.
   let keptCopy = async (path: string): Promise<{ path: string; transcoded: boolean } | null> => ({ path, transcoded: false });
@@ -41,7 +39,6 @@ if (process.env[ISOLATION_FLAG] !== "1") {
     ensureMobilePlayback: (path: string) => keptCopy(path),
     getDirectVideoResponse: async (_user: number, _video: string, range: string | null) => {
       upstreamCalls.push(String(range));
-      if (relayRefused) return null;
       const match = /bytes=(\d+)-(\d*)/.exec(range ?? "bytes=0-")!;
       const start = Number(match[1]);
       if (start >= upstream.length) return new Response(null, { status: 416 });
@@ -355,7 +352,10 @@ if (process.env[ISOLATION_FLAG] !== "1") {
 
     test("a video document names signed, profile-bound links and escapes markup", async () => {
       const detail = await (await request("/api/v1/videos/followedV01")).json() as Record<string, any>;
-      expect(detail).toMatchObject({ videoId: "followedV01", lengthSeconds: 245, descriptionHtml: "desc &lt;i&gt;x&lt;/i&gt;", adaptiveFormats: [] });
+      expect(detail).toMatchObject({ videoId: "followedV01", lengthSeconds: 245, descriptionHtml: "desc &lt;i&gt;x&lt;/i&gt;" });
+      // Tracks a player pairs itself, so a long video need not be merged before it starts.
+      expect(detail.adaptiveFormats.map((format: { type: string; resolution?: string }) => [format.type.split(";")[0], format.resolution])).toEqual([["video/mp4", "1080p"], ["video/mp4", "720p"], ["audio/mp4", undefined]]);
+      expect(new URL(detail.adaptiveFormats[2].url).searchParams.get("kind")).toBe("audio");
       // The relay's own entry, then the higher quality only the disk cache can serve (its link names the height).
       expect(detail.formatStreams).toHaveLength(2);
       expect(new URL(detail.formatStreams[1].url).searchParams.get("height")).toBe("720");
@@ -429,33 +429,54 @@ if (process.env[ISOLATION_FLAG] !== "1") {
       }
     });
 
-    test("a refused relay falls back to the disk cache, and a named quality is served by the cache alone", async () => {
+    test("seeks stay on the cached representation even if the relay is available again", async () => {
       const cacheDir = process.env.YTZERO_INVIDIOUS_CACHE_DIR!;
       mkdirSync(cacheDir, { recursive: true });
-      writeFileSync(resolve(cacheDir, "followedV01.muxed360.h360.mp4"), "CACHED-360");
-      writeFileSync(resolve(cacheDir, "followedV01.muxed720.h720.mp4"), "CACHED-720");
+      const low = resolve(cacheDir, "followedV01.muxed360.h360.mp4");
+      const high = resolve(cacheDir, "followedV01.muxed720.h720.mp4");
+      writeFileSync(low, "CACHED-360");
+      writeFileSync(high, "CACHED-720");
       const relayLink = pathOf(await signedMediaUrl(origin, ownerId, "followedV01"));
       const namedLink = pathOf(await signedMediaUrl(origin, ownerId, "followedV01", Date.now(), 720));
       try {
-        // The relay is tried first and wins while it works.
         upstreamCalls.length = 0;
-        expect(await (await request(relayLink, { headers: { Range: "bytes=2-" } })).text()).toBe("CDEF");
-        // Refused, the cached file answers, ranges included.
-        relayRefused = true;
-        upstreamCalls.length = 0;
-        const fallback = await request(relayLink, { headers: { Range: "bytes=0-5" } });
-        expect(fallback.status).toBe(206);
-        expect(await fallback.text()).toBe("CACHED");
-        expect(upstreamCalls).toEqual(["bytes=0-5"]);
-        // A link naming a height never asks the relay, which carries one stream only.
-        upstreamCalls.length = 0;
+        const seek = await request(relayLink, { headers: { Range: "bytes=7-9" } });
+        expect(seek.status).toBe(206);
+        expect(await seek.text()).toBe("360");
+        expect((await request(relayLink, { method: "HEAD" })).headers.get("content-length")).toBe("10");
         expect(await (await request(namedLink)).text()).toBe("CACHED-720");
         expect(upstreamCalls).toEqual([]);
-        // Its signature binds the height: the same link edited to another quality is refused.
         const edited = namedLink.replace("height=720", "height=360");
         expect((await request(edited)).status).toBe(403);
       } finally {
-        relayRefused = false;
+        rmSync(low, { force: true });
+        rmSync(high, { force: true });
+      }
+    });
+
+    test("a separate track is served as itself, and its link opens no other", async () => {
+      const cacheDir = process.env.YTZERO_INVIDIOUS_CACHE_DIR!;
+      mkdirSync(cacheDir, { recursive: true });
+      const picture = resolve(cacheDir, "followedV01.video720.h720.mp4");
+      const sound = resolve(cacheDir, "followedV01.audio.h720.mp4");
+      writeFileSync(picture, "PICTURE");
+      writeFileSync(sound, "SOUND");
+      const link = async (kind: "video" | "audio") => pathOf(await signedMediaUrl(origin, ownerId, "followedV01", Date.now(), 720, kind));
+      try {
+        upstreamCalls.length = 0;
+        const video = await request(await link("video"), { headers: { Range: "bytes=0-2" } });
+        expect(video.headers.get("content-type")).toBe("video/mp4");
+        expect(await video.text()).toBe("PIC");
+        const audio = await request(await link("audio"));
+        expect(audio.headers.get("content-type")).toBe("audio/mp4");
+        expect(await audio.text()).toBe("SOUND");
+        expect(upstreamCalls).toEqual([]);
+        for (const edited of [(await link("video")).replace("kind=video", "kind=audio"), (await link("video")).replace("&kind=video", ""), (await link("video")).replace("height=720", "height=1080")]) {
+          expect((await request(edited)).status).toBe(403);
+        }
+      } finally {
+        rmSync(picture, { force: true });
+        rmSync(sound, { force: true });
       }
     });
 

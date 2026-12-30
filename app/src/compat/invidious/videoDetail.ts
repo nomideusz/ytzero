@@ -7,7 +7,7 @@ import { captionPreferences } from "./captionLanguages";
 import { signedCaptionPath, signedMediaUrl } from "./signedLinks";
 import type { ServedDownload } from "./servedDownload";
 import { channelThumbnails, escapeHtml, labelledQualities, videoFromRow, type VideoRowLike } from "./shapes";
-import { OFFERED_HEIGHTS, cachedEntry } from "./mediaCache";
+import { ADAPTIVE_HEIGHTS, BEST_HEIGHT, OFFERED_HEIGHTS, cachedEntry } from "./mediaCache";
 
 export interface DetailRow extends VideoRowLike {
   channel_thumbnail?: string | null;
@@ -97,6 +97,39 @@ async function relayStreams(userId: number, videoId: string, origin: string) {
 }
 
 /**
+ * The same video as separate tracks, for players that pair them. These start
+ * within seconds however long the video is, where the merged 720p file has to
+ * arrive whole first. One audio track serves every height.
+ */
+async function separateTracks(userId: number, videoId: string, origin: string) {
+  const link = (kind: "video" | "audio", height: number) => signedMediaUrl(origin, userId, videoId, Date.now(), height, kind);
+  const heights = labelledQualities(ADAPTIVE_HEIGHTS, (asked) => cachedEntry(videoId, "video", asked)?.height ?? null);
+  return [
+    ...await Promise.all(heights.map(async ({ asked, label }) => ({
+      url: await link("video", asked),
+      itag: label >= 1080 ? "137" : "136",
+      type: 'video/mp4; codecs="avc1.640028"',
+      container: "mp4",
+      encoding: "h264",
+      qualityLabel: `${label}p`,
+      resolution: `${label}p`,
+      size: `${Math.round((label * 16) / 9)}x${label}`,
+      width: Math.round((label * 16) / 9),
+      height: label,
+    }))),
+    {
+      url: await link("audio", BEST_HEIGHT),
+      itag: "140",
+      type: 'audio/mp4; codecs="mp4a.40.2"',
+      container: "m4a",
+      encoding: "aac",
+      bitrate: "128000",
+      audioQuality: "AUDIO_QUALITY_MEDIUM",
+    },
+  ];
+}
+
+/**
  * Whether this video can already be played without asking YouTube anything: a
  * cached file, or a finished download that is still on disk.
  */
@@ -132,8 +165,8 @@ export async function videoDetail(userId: number, row: DetailRow, origin: string
     formatStreams: !playable ? [] : served
       ? [muxedStream(await signedMediaUrl(origin, userId, row.video_id), served.height, DOWNLOAD_CODECS)]
       : await relayStreams(userId, row.video_id, origin),
-    // Separate video-only tracks would need assembly this server does not do; the muxed file is the whole offer.
-    adaptiveFormats: [] as unknown[],
+    // A kept download is already whole, and better than anything fetched again.
+    adaptiveFormats: playable && !served ? await separateTracks(userId, row.video_id, origin) : [],
     captions: await Promise.all(tracks.map(async (track) => ({
       label: track.label,
       language_code: track.lang,

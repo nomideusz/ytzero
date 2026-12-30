@@ -7,7 +7,7 @@ const root = mkdtempSync(join(tmpdir(), "ytzero-invidious-cache-"));
 process.env.YTZERO_INVIDIOUS_CACHE_DIR = root;
 process.env.YTZERO_INVIDIOUS_MAX_FETCHES = "3";
 
-const { BEST_HEIGHT, OFFERED_HEIGHTS, cacheableVideoId, cachedEntry, cachedMedia, mimeFor, offeredHeight, offeredKind, partialFileResponse, fetchSlotFree, growingFileResponse, promisedTotal, pruneCache, wantedRange } = await import("./mediaCache");
+const { BEST_HEIGHT, OFFERED_HEIGHTS, formatFor, cacheableVideoId, cachedEntry, cachedMedia, mimeFor, offeredHeight, offeredKind, partialFileResponse, fetchSlotFree, growingFileResponse, promisedTotal, pruneCache, wantedRange } = await import("./mediaCache");
 const { alreadyPlayable } = await import("./videoDetail");
 const { MAX_ANSWER_BYTES, localFileResponse } = await import("./media");
 
@@ -25,7 +25,15 @@ function file(name: string, bytes: number, usedAt: number) {
 }
 
 describe("the cache a player is served from", () => {
-  /* The id becomes a filename, and a filename is a way out of a directory. */
+  test("a split MP4 waits for the merge before reporting a byte count", () => {
+    const formats = formatFor("muxed", 720).split("/");
+    expect(formats[0]).toContain("best[height=720]");
+    expect(formats[1]).toContain("bestvideo[height<=720][ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]");
+    expect(formatFor("muxed", 360)).toContain("bestvideo[height<=360]");
+    expect(promisedTotal(6042210, "134+140")).toBeNull();
+    expect(promisedTotal(6042210, "18")).toBe(6042210);
+  });
+
   test("refuses a name that could escape the directory", () => {
     expect(cacheableVideoId("dQw4w9WgXcQ")).toBe(true);
     expect(cacheableVideoId("../../etc/passwd")).toBe(false);
@@ -329,20 +337,17 @@ describe("how many videos are fetched at once", () => {
 
 describe("the length a player is promised", () => {
   /*
-   * The bug this exists to prevent: yt-dlp rewrites the m4a container after
-   * the download, in place, on the file being served. A player that read the
-   * front before the rewrite and the rest after it stops mid-video with no
-   * error at either end — and plays perfectly on the second attempt, when the
-   * file is finished and still.
+   * yt-dlp would rewrite an m4a after downloading it, in place, on the file
+   * being served; `--fixup never` stops that. Only a merge changes the size.
    */
-  test("is nothing for a track that will be rewritten", () => {
-    expect(promisedTotal("audio", 13_371_734)).toBeNull();
+  test("is what was announced for a file that is left alone", () => {
+    expect(promisedTotal(13_371_734, "140")).toBe(13_371_734);
+    expect(promisedTotal(null, "137")).toBeNull();
   });
 
-  test("is what was announced for the files that are left alone", () => {
-    expect(promisedTotal("muxed", 50_986_833)).toBe(50_986_833);
-    expect(promisedTotal("video", 96_166_042)).toBe(96_166_042);
-    expect(promisedTotal("video", null)).toBeNull();
+  test("separate tracks are H.264 and AAC, never a merge", () => {
+    expect(formatFor("video", 1080)).toBe("bestvideo[height<=1080][ext=mp4][vcodec^=avc1]");
+    expect(formatFor("audio", 720)).toBe("bestaudio[ext=m4a][acodec^=mp4a]");
   });
 });
 

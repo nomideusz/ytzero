@@ -16,7 +16,7 @@ import { assembledResponse, probeLength } from "./progressiveStream";
 import { compatSigningSecret } from "./policy";
 import { claimedProfile, linkValid, mediaResource } from "./signedLinks";
 import { RELAY_HEIGHT } from "./videoDetail";
-import { cachedMedia, growingFileResponse, mimeFor, offeredHeight, pendingFetch, partialFileResponse, startFetch } from "./mediaCache";
+import { cachedMedia, growingFileResponse, mimeFor, offeredHeight, offeredKind, pendingFetch, partialFileResponse, startFetch, type MediaKind } from "./mediaCache";
 import { localFileResponse as cacheFileResponse } from "./media";
 
 const LANGUAGE_CODE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
@@ -37,22 +37,17 @@ async function verifiedLink(c: Context, resource: string, videoId: string): Prom
 async function diskCacheResponse(
   userId: number,
   videoId: string,
+  kind: MediaKind,
   height: number,
   range: string | null,
   headOnly: boolean,
   signal: AbortSignal,
 ): Promise<Response | null> {
-  const kept = cachedMedia(videoId, "muxed", height);
-  if (kept) {
-    const response = cacheFileResponse(kept, range ?? undefined, mimeFor("muxed", kept));
-    if (!response) return null;
-    return headOnly ? new Response(null, { status: response.status, headers: response.headers }) : response;
-  }
   // A probe is not worth a yt-dlp run; the player's next request starts it.
   if (headOnly) return null;
-  const arriving = pendingFetch(videoId, "muxed", height) ?? startFetch(userId, videoId, "muxed", height);
+  const arriving = pendingFetch(videoId, kind, height) ?? startFetch(userId, videoId, kind, height);
   if (!arriving) return null;
-  return range ? await partialFileResponse(arriving, range, signal, "muxed") : await growingFileResponse(arriving, "muxed");
+  return range ? await partialFileResponse(arriving, range, signal, kind) : await growingFileResponse(arriving, kind);
 }
 
 const expiredLink = (c: Context) => c.json({ error: "expired or invalid link" }, 403);
@@ -68,9 +63,11 @@ export function registerMediaRoutes(app: Hono): void {
     if (!validYouTubeVideoId(videoId)) return c.json({ error: "not found" }, 404);
     // A link naming a lower quality is signed with it; the relay carries one stream, so only the cache can answer that one.
     const asked = c.req.query("height") === undefined ? null : offeredHeight(c.req.query("height"));
-    const userId = await verifiedLink(c, mediaResource(asked), videoId);
+    // A separate track is only ever the cache's, and always names its height.
+    const kind = offeredKind(c.req.query("kind"));
+    const userId = await verifiedLink(c, mediaResource(asked, kind), videoId);
     if (userId === null) return expiredLink(c);
-    const cacheOnly = asked !== null;
+    const cacheOnly = asked !== null || kind !== "muxed";
     const headOnly = c.req.method === "HEAD";
     const range = c.req.header("range") ?? null;
 
@@ -89,6 +86,15 @@ export function registerMediaRoutes(app: Hono): void {
     if (video.members_only || video.is_private || video.is_unavailable || ["live", "upcoming"].includes(video.live_status)) {
       return c.json({ error: "stream unavailable" }, 409);
     }
+    // Keep serving the same MP4 for seeks. A freshly available upstream
+    // stream can have different offsets from the file we already delivered.
+    const height = asked ?? RELAY_HEIGHT;
+    const cached = cachedMedia(videoId, kind, height);
+    if (cached) {
+      const response = cacheFileResponse(cached, range ?? undefined, mimeFor(kind, cached));
+      if (!response) return c.json({ error: "stream unavailable" }, 502);
+      return headOnly ? new Response(null, { status: response.status, headers: response.headers }) : response;
+    }
     if (!await ytdlpStatus()) return c.json({ error: "yt-dlp unavailable" }, 503);
 
     const signal = c.req.raw.signal;
@@ -106,10 +112,10 @@ export function registerMediaRoutes(app: Hono): void {
       if (signal.aborted) return new Response(null, { status: 499 });
     }
     // The relay was refused (YouTube answers some videos 403 to an address another process resolved): the file yt-dlp fetches itself.
-    const fallback = await diskCacheResponse(userId, videoId, asked ?? RELAY_HEIGHT, range, headOnly, signal);
+    const fallback = await diskCacheResponse(userId, videoId, kind, height, range, headOnly, signal);
     if (fallback) return fallback;
     if (signal.aborted) return new Response(null, { status: 499 });
-    log.warn("invidious.media_unavailable", { videoId, userId, range, height: asked });
+    log.warn("invidious.media_unavailable", { videoId, userId, kind, range, height: asked });
     return c.json({ error: "stream unavailable" }, 502);
   });
 
