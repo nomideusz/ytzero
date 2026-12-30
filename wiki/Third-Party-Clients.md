@@ -45,7 +45,8 @@ migration is running, follow and unfollow answer `503` with `Retry-After`.
 | Search | YouTube search results (first page only), channels and videos. |
 | Video | Metadata from the library (a video you have not seen yet is imported first), subtitles, comments, and one stream. |
 | Channels | Channels in your library: videos, shorts, live streams and playlists. A channel the library does not know answers 404. |
-| Account | Feed, subscriptions (follow/unfollow) and your playlists. |
+| Account | Feed, subscriptions (follow/unfollow) and your playlists (read only). |
+| Watch history | Read a profile’s history, record a play or remove a video from its history. Repeat plays move the video to the top. Resume position and completion stay separate. |
 
 Playback is a single muxed MP4 per video, relayed from YouTube through your server (or served from your downloads when
 the video is downloaded): typically 360p, up to 720p. When YouTube only offers separate tracks, the cache combines H.264 video and AAC audio before playback starts. A download is only handed to an

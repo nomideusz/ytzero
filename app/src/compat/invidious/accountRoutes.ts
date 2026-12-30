@@ -1,15 +1,19 @@
 import type { Context, Hono } from "hono";
 import { database } from "../../database";
+import { shortsUiVisibilitySql } from "../../feedQuery";
 import { log } from "../../logger";
+import { ensureOnDemandVideo, OnDemandVideoImportError } from "../../onDemandVideoImport";
+import { refreshDiscoveryInBackground } from "../../plugins";
 import { refreshChannel } from "../../refresher";
 import { resolveChannelId } from "../../youtube";
 import { feedVideos, feedWindow, pageNumber } from "./catalogQueries";
 import { profileForClientCredentials } from "./identity";
 import { listLocalPlaylists, localPlaylist } from "./playlists";
-import { authenticated, channelMutation, errorMessage } from "./routeSupport";
+import { authenticated, authenticatedByToken, channelMutation, errorMessage } from "./routeSupport";
 import { channelThumbnails } from "./shapes";
 
 const MAX_LOGIN_BODY_BYTES = 4096;
+const HISTORY_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 
 /**
@@ -48,6 +52,44 @@ export function registerAccountRoutes(app: Hono): void {
     const { limit, offset } = feedWindow(c.req.query("max_results"), c.req.query("page"));
     // `notifications` is what a client shows as new; ours has no notion of unseen, so it stays empty.
     return c.json({ notifications: [], videos: await feedVideos(userId, limit, offset) });
+  }));
+
+  // Clients page through distinct IDs. Keep repeat plays as native events and
+  // break timestamp ties by event ID, just like the library's History page.
+  app.get("/api/v1/auth/history", authenticated(async (c, { userId }) => {
+    const { limit, offset } = feedWindow(c.req.query("max_results"), c.req.query("page"));
+    const rows = await database.prepare(
+      `SELECT h.video_id FROM history h JOIN videos v ON v.video_id = h.video_id
+       WHERE h.user_id = ? AND length(h.video_id) = 11 AND ${shortsUiVisibilitySql(userId)}
+       GROUP BY h.video_id ORDER BY MAX(h.watched_at) DESC, MAX(h.id) DESC
+       LIMIT ? OFFSET ?`,
+    ).all<{ video_id: string }>(userId, limit, offset);
+    c.header("Cache-Control", "private, no-store");
+    return c.json(rows.map((row) => row.video_id));
+  }));
+
+  // Yattee sends this on playback, before completion. Preserve queue state,
+  // completion flags and any resume position saved by another player.
+  app.post("/api/v1/auth/history/:id", authenticatedByToken(async (c, { userId }) => {
+    const videoId = c.req.param("id") ?? "";
+    if (!HISTORY_VIDEO_ID.test(videoId)) return c.json({ error: "invalid video id" }, 400);
+    try {
+      await ensureOnDemandVideo(videoId, userId);
+    } catch (error) {
+      if (error instanceof OnDemandVideoImportError) return c.json({ error: "video unavailable" }, error.status);
+      throw error;
+    }
+    await database.prepare("INSERT INTO history (video_id, user_id) VALUES (?, ?)").run(videoId, userId);
+    refreshDiscoveryInBackground(userId);
+    return c.body(null, 204);
+  }));
+
+  app.delete("/api/v1/auth/history/:id", authenticatedByToken(async (c, { userId }) => {
+    const videoId = c.req.param("id") ?? "";
+    if (!HISTORY_VIDEO_ID.test(videoId)) return c.json({ error: "invalid video id" }, 400);
+    const result = await database.prepare("DELETE FROM history WHERE user_id = ? AND video_id = ?").run(userId, videoId);
+    if (result.changes) refreshDiscoveryInBackground(userId);
+    return c.body(null, 204);
   }));
 
   app.get("/api/v1/auth/subscriptions", authenticated(async (c, { userId }) => {

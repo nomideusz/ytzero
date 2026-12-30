@@ -208,6 +208,37 @@ if (process.env[ISOLATION_FLAG] !== "1") {
       expect(oversized.status).toBe(413);
     });
 
+    test("watch history follows the active account and keeps repeat play events", async () => {
+      const url = "/api/v1/auth/history";
+      const headers = { Cookie: `SID=${ownerToken}` };
+      const other = basic("Bert", otherToken);
+      const change = (id: string, method: "POST" | "DELETE") => request(`${url}/${id}`, { method, headers });
+      db.prepare("INSERT INTO history (user_id,video_id) VALUES (?, 'followedV01')").run(otherId);
+      db.prepare("INSERT INTO history (user_id,video_id) VALUES (?, 'followedV02')").run(ownerId);
+      try {
+        expect((await request(url)).status).toBe(401);
+        expect((await request(url, { headers: basic("Kid", childToken) })).status).toBe(401);
+        expect((await request(url + "/followedV01", { method: "POST" })).status).toBe(401);
+        expect((await request(url + "/followedV01", { method: "DELETE", headers: { ...headers, Origin: "https://other.invalid" } })).status).toBe(403);
+        expect((await change("bad-id", "POST")).status).toBe(400);
+        expect((await change("bad-id", "DELETE")).status).toBe(400);
+        expect(await (await request(url, { headers })).json()).toEqual(["followedV02"]);
+        for (const id of ["followedV01", "followedV02", "followedV01"]) {
+          expect((await change(id, "POST")).status).toBe(204);
+        }
+        expect(await (await request(url, { headers })).json()).toEqual(["followedV01", "followedV02"]);
+        expect(db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id = ?").get(ownerId)).toEqual({ n: 4 });
+        expect(await (await request(url + "?page=2&max_results=1", { headers })).json()).toEqual(["followedV02"]);
+        expect(await (await request(url + "?page=3&max_results=1", { headers })).json()).toEqual([]);
+        expect((await change("followedV01", "DELETE")).status).toBe(204);
+        expect((await change("followedV01", "DELETE")).status).toBe(204);
+        expect(await (await request(url, { headers })).json()).toEqual(["followedV02"]);
+        expect(await (await request(url, { headers: other })).json()).toEqual(["followedV01"]);
+      } finally {
+        db.prepare("DELETE FROM history WHERE user_id IN (?, ?) AND video_id IN ('followedV01','followedV02')").run(ownerId, otherId);
+      }
+    });
+
     test("a Basic header that is not a client token does not hide the SID cookie", async () => {
       // A reverse proxy doing its own Basic auth sends its credentials on every request.
       const proxy = basic("proxy-user", "proxy-password");
